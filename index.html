@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="resources/bootstrap-5.3.3.min.css">
     <link rel="stylesheet" href="simulator.css"/>
     <link rel="stylesheet" href="simulator-vscode.css"/>
+    <link rel="stylesheet" href="theme.css"/>
     <link rel="stylesheet" href="dashboard.css"/>
     <link rel="icon" type="image/png" href="resources/favicon-32x32.png" sizes="32x32"/>
     <script type="module" src="dashboard.js"></script>
@@ -17,7 +18,7 @@
   </head>
   <body>
     <header>
-      <h1>TinyGo Playground</h1>
+      <h1 class="brand"><img src="resources/favicon-32x32.png" alt="">TinyGo Playground</h1>
       <div id="target" class="btn-group">
         <button type="button" class="btn btn-primary dropdown-toggle" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
           Console (TinyGo)
@@ -27,17 +28,17 @@
           <span id="target-loading" class="dropdown-item disabled">Loading...</span>
         </div>
       </div>
-      <button type="button" id="btn-flash" class="btn btn-secondary" disabled>Flash</button>
+      <button type="button" id="btn-flash" class="btn btn-secondary" title="Download firmware for this board" disabled>Flash</button>
       <button type="button" id="btn-about" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#aboutModal">About</button>
     </header>
     <div id="middle">
       <div id="editor"></div>
       <div id="output" class="simulator">
         <div class="schematic-buttons">
-          <button class="schematic-button-pause schematic-button" title="Pause/resume the simulation">
+          <button class="schematic-button-pause schematic-button" title="Pause/resume the simulation" aria-label="Pause/resume the simulation">
             <!-- only one of these two images is visible at a time -->
-            <img src="resources/codicon/debug-pause.svg" class="button-img-pause"/>
-            <img src="resources/codicon/play.svg" class="button-img-play"/>
+            <img src="resources/codicon/debug-pause.svg" class="button-img-pause" alt=""/>
+            <img src="resources/codicon/play.svg" class="button-img-play" alt=""/>
           </button>
         </div>
         <svg class="schematic" tabindex="0">
@@ -81,7 +82,7 @@
       <div class="modal-dialog">
         <div class="modal-content">
           <div class="modal-header">
-            <h1 class="modal-title fs-5" id="exampleModalLabel">About TinyGo Playground</h1>
+            <h1 class="modal-title fs-5" id="aboutModalTitle">About TinyGo Playground</h1>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
           </div>
           <div class="modal-body">
