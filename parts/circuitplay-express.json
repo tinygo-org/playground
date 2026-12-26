@@ -123,7 +123,7 @@
         {"from": "mcu.PB09", "to": "A6"},
         {"from": "mcu.PB08", "to": "A7"},
         {"from": "gnd",      "to": "GND#3"},
-        {"from": "mcu.PA17", "to": "led.cathode"},
+        {"from": "mcu.PA17", "to": "led.anode"},
         {"from": "mcu.PB23", "to": "neopixels.din"},
         {"from": "mcu.PA28", "to": "buttonLeft.A"},
         {"from": "vcc",      "to": "buttonLeft.B"},

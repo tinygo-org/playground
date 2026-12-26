@@ -107,7 +107,7 @@
         {"from": "mcu.P0_30", "to": "A6"},
         {"from": "mcu.P0_14", "to": "A7"},
         {"from": "gnd",       "to": "GND#3"},
-        {"from": "mcu.P1_14", "to": "led.cathode"},
+        {"from": "mcu.P1_14", "to": "led.anode"},
         {"from": "mcu.P0_13", "to": "neopixels.din"},
         {"from": "mcu.P1_02", "to": "buttonLeft.A"},
         {"from": "vcc",       "to": "buttonLeft.B"},
