@@ -186,7 +186,9 @@ header h1 {
 /* simulator */
 
 #output .schematic {
-	background: var(--pg-surface);
+	background: radial-gradient(circle, var(--pg-grid) 1px, transparent 1.2px)
+		calc(50% + var(--grid-x, 0px)) calc(50% + var(--grid-y, 0px)) / var(--grid-size, 20px) var(--grid-size, 20px) var(--pg-surface);
+	touch-action: none;
 	outline-offset: -2px;
 }
 #output .board-container {
@@ -217,6 +219,79 @@ header h1 {
 	filter: none;
 	/* The click handler disables its event target, which must be the button. */
 	pointer-events: none;
+}
+#output:not(.no-schematic) {
+	display: grid;
+	grid-template: auto auto / minmax(0, 1fr);
+}
+#output .schematic-view {
+	/* Position the buttons relative to the schematic, not the entire output. */
+	grid-area: 1 / 1 / 2 / 2;
+	position: absolute;
+	z-index: 1;
+	bottom: 10px;
+	left: 12px;
+	display: flex;
+	align-items: center;
+	padding: 2px;
+	border: 1px solid var(--pg-border);
+	border-radius: 9px;
+	background: var(--pg-surface);
+}
+#output.no-schematic .schematic-view {
+	display: none;
+}
+#output .schematic-view > button,
+#output .schematic-help > summary {
+	display: grid;
+	place-items: center;
+	min-width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 0;
+	border-radius: 6px;
+	background: none;
+	color: var(--pg-text);
+	cursor: pointer;
+}
+#output .schematic-view > button:hover,
+#output .schematic-help > summary:hover {
+	background: var(--pg-accent-soft);
+}
+#output .schematic-view > .zoom-level {
+	width: 46px;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+#output .schematic-help > summary {
+	font-weight: 600;
+	list-style: none;
+}
+#output .schematic-help > summary::-webkit-details-marker {
+	display: none;
+}
+#output .schematic-help > dl {
+	position: absolute;
+	bottom: calc(100% + 6px);
+	left: -1px;
+	display: grid;
+	grid-template-columns: auto auto;
+	gap: 3px 14px;
+	width: max-content;
+	max-width: 460px;
+	max-height: 390px;
+	margin: 0;
+	padding: 12px 14px;
+	overflow: auto;
+	border: 1px solid var(--pg-border);
+	border-radius: 9px;
+	background: var(--pg-surface);
+	box-shadow: var(--pg-shadow);
+	font-size: 12px;
+}
+#output .schematic-help dd {
+	margin: 0;
+	color: var(--pg-muted);
 }
 #output .schematic-tooltip {
 	border-radius: 6px;
@@ -276,6 +351,29 @@ header h1 {
 @media screen and (max-width: 560px) {
 	#output .tabcontent {
 		height: 180px;
+	}
+}
+
+@media screen and (max-width: 799px) {
+	#output .schematic {
+		min-height: 280px;
+	}
+	#output .schematic-help > dl {
+		position: fixed;
+		inset: auto 12px 12px;
+		width: auto;
+		max-width: none;
+		max-height: 70vh;
+	}
+}
+
+@media screen and (min-width: 800px) {
+	#output:not(.no-schematic) {
+		grid-template-rows: minmax(140px, 1fr) auto;
+	}
+	#output:not(.no-schematic) .schematic {
+		/* Override the inline height, which is only needed on small screens. */
+		height: 100% !important;
 	}
 }
 

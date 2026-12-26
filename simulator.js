@@ -40,6 +40,7 @@ class Simulator {
     this.schematicWrapperElement = this.root.querySelector('.schematic-wrapper');
     this.tooltip = new Tooltip(this.root.querySelector('.schematic-tooltip'), this);
     this.#setupRoot();
+    this.schematicEditor = new SchematicEditor(this);
 
     // Listen to changes from editor.
     if (this.editor) {
@@ -144,46 +145,6 @@ class Simulator {
         type: 'playpause',
       });
     });
-
-    if (this.features.has('zoom')) {
-      // Zoom using the scroll wheel.
-      // Disable the default wheel event: this would result in a bounce effect
-      // on Safari and make the scrolling a lot less smooth.
-      // TODO: pinch to zoom? (e.g. with a trackpad)
-      this.schematicElement.addEventListener('wheel', e => {
-        e.preventDefault();
-        let [positionX, positionY] = this.schematic.cursorPosition(e);
-        let factor = 1 + (e.deltaY * -0.0005);
-        this.schematic.zoom(factor, positionX, positionY);
-      }, {passive: false});
-    }
-
-    if (this.features.has('pan')) {
-      // Pan using the secondary (usually right) mouse button.
-      this.schematicElement.addEventListener('contextmenu', e => {
-        // The default action is a context menu, which we don't want.
-        // Firefox allows overriding this using shift (which is good, we don't
-        // want to prevent the context menu entirely) while Chromium doesn't.
-        e.preventDefault();
-      })
-      this.schematicElement.addEventListener('mousedown', e => {
-        if (e.buttons === 2) {
-          // Secondary button pressed (only). Start panning (dragging).
-          let [cursorX, cursorY] = this.schematic.cursorPosition(e);
-          schematicPan = {
-            schematic: this.schematic,
-            initialCursorX: cursorX,
-            initialCursorY: cursorY,
-            initialTranslateX: this.schematic.translateX,
-            initialTranslateY: this.schematic.translateY,
-          };
-        }
-      })
-      this.schematicElement.addEventListener('mouseup', e => {
-        // Stop panning the schematic (no matter which way it ended).
-        schematicPan = null;
-      })
-    }
 
     // Listen for keyboard events, to simulate button presses.
     this.schematicElement.addEventListener('keydown', e => {
@@ -340,6 +301,7 @@ class Simulator {
             wires: wires,
           });
           newPart.rootElement.removeEventListener('click', onclick);
+          this.schematicEditor.select(newPart);
           newPart = null;
           this.root.classList.remove('adding-part');
           this.schematic.state.parts.push(data);
@@ -547,6 +509,443 @@ class Simulator {
   }
 }
 
+// Map from SVG elements to the Part, Pin, or Wire they belong to.
+const svgObjects = new WeakMap();
+
+// Find the object that an SVG element inside the given container belongs to.
+function findObject(element, selector) {
+  return svgObjects.get(element.closest(selector));
+}
+
+// The editor that was used last, there can be multiple on a page.
+let activeEditor = null;
+
+// Handles all user input in the schematic: selecting, moving, and wiring parts,
+// and moving around.
+class SchematicEditor {
+  constructor(simulator) {
+    this.simulator = simulator;
+    this.root = simulator.root;
+    this.svg = simulator.schematicElement;
+    this.canPan = simulator.features.has('pan');
+    this.canZoom = simulator.features.has('zoom');
+    this.root.classList.toggle('can-pan', this.canPan);
+
+    this.selected = null;     // selected Part or Wire
+    this.press = null;        // pointer that is currently held down
+    this.touches = new Map(); // active touch points, to detect a pinch
+    this.wire = null;         // wire that is being drawn
+
+    this.svg.addEventListener('pointerdown', e => this.#pointerDown(e));
+    this.svg.addEventListener('contextmenu', e => {
+      if (this.canPan) {
+        // Firefox still shows the context menu while holding shift.
+        e.preventDefault();
+      }
+    });
+    document.addEventListener('pointerdown', e => {
+      if (!this.root.contains(e.target)) {
+        this.cancelWire();
+        this.select(null);
+      }
+    });
+    document.addEventListener('pointermove', e => this.#pointerMove(e));
+    document.addEventListener('pointerup', e => this.#pointerUp(e));
+    document.addEventListener('pointercancel', e => this.#pointerCancel(e));
+    document.addEventListener('keydown', e => this.#keyDown(e));
+    if (this.canZoom) {
+      this.svg.addEventListener('wheel', e => {
+        // This would result in a bounce effect on Safari and make the scrolling
+        // a lot less smooth.
+        e.preventDefault();
+        if (!this.schematic?.parts) {
+          return;
+        }
+        // Browsers send a pinch on a trackpad as ctrl+wheel, with small deltas.
+        let factor = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.001));
+        this.schematic.zoom(factor, ...this.schematic.cursorPosition(e));
+      }, {passive: false});
+    }
+    this.#setupTools();
+  }
+
+  get schematic() {
+    return this.simulator.schematic;
+  }
+
+  get canEdit() {
+    return !!this.schematic?.parts && !this.root.classList.contains('compiling');
+  }
+
+  // Buttons to control the view. Not all pages have them.
+  #setupTools() {
+    let actions = {
+      'zoom-in': () => this.schematic.zoom(1.25, 0, 0),
+      'zoom-out': () => this.schematic.zoom(1/1.25, 0, 0),
+      'zoom-reset': () => this.schematic.resetView(),
+      'zoom-fit': () => this.schematic.zoomToFit(),
+    };
+    this.tools = {};
+    for (let button of this.root.querySelectorAll('[data-action]')) {
+      this.tools[button.dataset.action] = button;
+      button.addEventListener('click', () => {
+        if (this.schematic?.parts) {
+          actions[button.dataset.action]();
+        }
+      });
+    }
+
+    let help = this.root.querySelector('.schematic-help');
+    document.addEventListener('pointerdown', e => {
+      if (help && !help.contains(e.target)) {
+        help.open = false;
+      }
+    });
+  }
+
+  // Update the buttons to match the current state.
+  updateTools() {
+    if (this.tools['zoom-reset']) {
+      this.tools['zoom-reset'].textContent = Math.round(this.schematic.scale * 100) + '%';
+    }
+  }
+
+  // Select a part or wire, or nothing if the item is null.
+  select(item) {
+    this.selected?.setSelected(false);
+    this.selected = item;
+    this.selected?.setSelected(true);
+  }
+
+  // Stop everything that's going on, because the parts and wires are recreated.
+  reset() {
+    this.#cancelPress();
+    this.cancelWire();
+    this.select(null);
+  }
+
+  #deleteSelected() {
+    let item = this.selected;
+    if (!item || !this.canEdit) {
+      return;
+    }
+    if (item.id === 'main') {
+      console.warn('not removing main part');
+      return;
+    }
+    this.select(null);
+    let message = item.remove();
+    this.simulator.saveState();
+    this.simulator.worker?.postMessage(message);
+  }
+
+  #rotateSelected(angle) {
+    if (this.selected instanceof Part && this.canEdit) {
+      this.selected.rotate(angle);
+      this.simulator.saveState();
+    }
+  }
+
+  // Pointer input
+
+  #pointerDown(e) {
+    activeEditor = this;
+    if (!this.schematic?.parts || newPart) {
+      return;
+    }
+    if (e.pointerType === 'touch') {
+      this.touches.set(e.pointerId, e);
+      if (this.touches.size === 2 && this.canZoom && this.canPan) {
+        this.#cancelPress();
+        return;
+      }
+    }
+    if (this.press || this.touches.size > 1) {
+      return;
+    }
+
+    let action;
+    if (e.button === 1 || e.button === 2) {
+      action = this.#panAction();
+      e.preventDefault(); // no autoscroll
+      this.svg.focus({preventScroll: true});
+    } else if (e.button === 0) {
+      action = this.#findAction(e);
+    }
+    if (action) {
+      // A press only becomes a drag once the pointer has moved a bit.
+      this.press = {start: e, dragging: false, ...action};
+    }
+  }
+
+  // Determine what clicking or dragging does at this location.
+  #findAction(e) {
+    let pin = this.canEdit && findObject(e.target, '[data-pin]');
+    if (this.wire) {
+      return {...this.#panAction(), click: () => this.#placeWire(pin)};
+    }
+    if (pin) {
+      return {click: e => this.#startWire(pin, e)};
+    }
+    if (this.canEdit) {
+      let wire = findObject(e.target, '.wire');
+      if (wire) {
+        return {click: () => this.select(wire)};
+      }
+      let part = findObject(e.target, '.board-container');
+      if (part) {
+        return this.#partAction(part);
+      }
+    }
+    return {...this.#panAction(), click: () => this.select(null)};
+  }
+
+  #panAction() {
+    if (!this.canPan) {
+      return {};
+    }
+    let schematic = this.schematic;
+    let x, y;
+    return {
+      dragClass: 'panning',
+      dragStart: () => {
+        x = schematic.translateX;
+        y = schematic.translateY;
+      },
+      drag: (e, start) => {
+        schematic.moveTo(
+          x + (e.clientX - start.clientX) / pixelsPerMillimeter,
+          y + (e.clientY - start.clientY) / pixelsPerMillimeter);
+      },
+    };
+  }
+
+  // Click to select a part, or drag to move it.
+  #partAction(part) {
+    this.select(part);
+    let {x, y} = part.data;
+    return {
+      dragClass: 'moving',
+      dragStart: () => part.releaseButtons(),
+      drag: (e, start) => {
+        let scale = pixelsPerMillimeter * this.schematic.scale;
+        part.setPosition(
+          x + (e.clientX - start.clientX) / scale,
+          y + (e.clientY - start.clientY) / scale);
+      },
+      dragEnd: () => this.simulator.saveState(),
+      cancel: () => part.setPosition(x, y),
+    };
+  }
+
+  #pointerMove(e) {
+    if (this.touches.has(e.pointerId)) {
+      let before = [...this.touches.values()];
+      this.touches.set(e.pointerId, e);
+      if (before.length === 2 && this.canZoom && this.canPan) {
+        this.#pinch(before, [...this.touches.values()]);
+        return;
+      }
+    }
+    if (!this.schematic?.parts || !e.isPrimary) {
+      return;
+    }
+
+    let press = this.press;
+    if (press && e.pointerId === press.start.pointerId) {
+      const threshold = e.pointerType === 'touch' ? 8 : 4; // pixels
+      if (!press.dragging && press.drag && Math.hypot(e.clientX - press.start.clientX, e.clientY - press.start.clientY) >= threshold) {
+        press.dragging = true;
+        this.root.classList.add(press.dragClass);
+        press.dragStart(e, press.start);
+      }
+      if (press.dragging) {
+        press.drag(e, press.start);
+      }
+    }
+    if (this.wire && !press?.dragging) {
+      this.wire.updateToMovement(e.clientX, e.clientY);
+    }
+  }
+
+  // Zoom and pan using two fingers.
+  #pinch(before, after) {
+    if (!this.schematic?.parts) {
+      return;
+    }
+    let measure = ([a, b]) => ({
+      distance: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+      center: this.schematic.cursorPosition({
+        clientX: (a.clientX + b.clientX) / 2,
+        clientY: (a.clientY + b.clientY) / 2,
+      }),
+    });
+    let from = measure(before);
+    let to = measure(after);
+    this.schematic.moveTo(
+      this.schematic.translateX + to.center[0] - from.center[0],
+      this.schematic.translateY + to.center[1] - from.center[1]);
+    this.schematic.zoom(to.distance / Math.max(from.distance, 1), ...to.center);
+  }
+
+  #pointerUp(e) {
+    this.touches.delete(e.pointerId);
+    let press = this.press;
+    if (!press || e.pointerId !== press.start.pointerId) {
+      return;
+    }
+    this.#endPress();
+    if (press.dragging) {
+      press.dragEnd?.(e);
+    } else {
+      press.click?.(e);
+    }
+  }
+
+  #pointerCancel(e) {
+    this.touches.delete(e.pointerId);
+    if (e.pointerId === this.press?.start.pointerId) {
+      this.#cancelPress();
+    }
+  }
+
+  #endPress() {
+    if (this.press?.dragging) {
+      this.root.classList.remove(this.press.dragClass);
+    }
+    this.press = null;
+  }
+
+  // Stop dragging, and undo what was changed by it.
+  #cancelPress() {
+    let press = this.press;
+    this.#endPress();
+    if (press?.dragging) {
+      press.cancel?.();
+    }
+  }
+
+  // Drawing wires
+
+  // Start drawing a wire from the given pin.
+  #startWire(pin, e) {
+    this.select(null);
+    this.wire = new Wire(this.schematic, pin, null);
+    this.wire.updateFrom();
+    this.wire.updateToMovement(e.clientX, e.clientY);
+    this.schematic.schematic.querySelector('.schematic-wires').append(this.wire.line);
+    this.root.classList.add('adding-wire');
+  }
+
+  // Connect the new wire to this pin. Clicking anywhere else, or on the pin
+  // where the wire starts, cancels it.
+  #placeWire(pin) {
+    let wire = this.wire;
+    if (!wire) {
+      return;
+    }
+    if (!pin || pin === wire.from) {
+      this.cancelWire();
+      return;
+    }
+    let config = {from: wire.from.id, to: pin.id};
+    if (this.schematic.findWire(config.from, config.to) >= 0) {
+      console.warn('ignoring duplicate wire');
+      this.cancelWire();
+      return;
+    }
+    wire.setTo(pin);
+    this.wire = null;
+    this.root.classList.remove('adding-wire');
+    this.schematic.state.wires.push(config);
+    this.simulator.saveState();
+    this.simulator.worker?.postMessage({
+      type: 'add',
+      wires: [config],
+    });
+    this.select(wire);
+  }
+
+  // Stop drawing the current wire, if there is one.
+  cancelWire() {
+    if (this.wire) {
+      this.wire.remove();
+      this.wire = null;
+      this.root.classList.remove('adding-wire');
+    }
+  }
+
+  // Keyboard input
+
+  #keyDown(e) {
+    if (newPart && (e.key === 'Escape' || e.key === 'Delete')) {
+      // Cancel the creation of a new part.
+      e.preventDefault();
+      newPart.remove();
+      return;
+    }
+
+    // Check whether this key is meant for this schematic.
+    if (e.defaultPrevented || !this.schematic?.parts || this.root.classList.contains('no-schematic') || e.altKey || e.ctrlKey || e.metaKey) {
+      return;
+    }
+    if (e.target === document.body ? activeEditor && activeEditor !== this : !this.root.contains(e.target)) {
+      return;
+    }
+    if (e.target.closest('input, textarea, select, [contenteditable=true]')) {
+      return;
+    }
+    if (this.schematic.findButton(e.key)) {
+      return; // this key presses a button on the board
+    }
+    if (this.#handleKey(e)) {
+      e.preventDefault();
+    }
+  }
+
+  // Returns whether the key was used.
+  #handleKey(e) {
+    const arrows = {
+      ArrowLeft: [1, 0],
+      ArrowRight: [-1, 0],
+      ArrowUp: [0, 1],
+      ArrowDown: [0, -1],
+    };
+    let key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (key === 'Escape') {
+      if (this.press?.dragging) {
+        this.#cancelPress();
+      } else if (this.wire) {
+        this.cancelWire();
+      } else {
+        this.select(null);
+      }
+    } else if (key === 'Delete') {
+      if (this.wire) {
+        this.cancelWire();
+      } else if (!this.press?.dragging) {
+        this.#deleteSelected();
+      }
+    } else if (key === 'r' && !this.press?.dragging) {
+      this.#rotateSelected(e.shiftKey ? -45 : 45);
+    } else if (key in arrows && this.canPan && !this.press && !e.target.closest('.panels')) {
+      let [x, y] = arrows[key];
+      this.schematic.moveTo(this.schematic.translateX + x * 10, this.schematic.translateY + y * 10);
+    } else if ((key === '+' || key === '=') && this.canZoom) {
+      this.schematic.zoom(1.25, 0, 0);
+    } else if (key === '-' && this.canZoom) {
+      this.schematic.zoom(1/1.25, 0, 0);
+    } else if (key === '0' && this.canZoom) {
+      this.schematic.resetView();
+    } else if (key === 'f' && this.canZoom) {
+      this.schematic.zoomToFit();
+    } else {
+      return false;
+    }
+    return true;
+  }
+}
+
 class Schematic {
   constructor(simulator, root, state) {
     this.simulator = simulator;
@@ -581,6 +980,7 @@ class Schematic {
     let parts = await Promise.all(promises);
 
     // Remove existing SVG elements.
+    this.simulator.schematicEditor.reset();
     let partsGroup = this.schematic.querySelector('.schematic-parts');
     let wireGroup = this.schematic.querySelector('.schematic-wires');
     partsGroup.innerHTML = '';
@@ -637,6 +1037,7 @@ class Schematic {
       wire.updateFrom();
       wire.updateTo();
     }
+    this.#updateView();
   }
 
   addPart(part) {
@@ -651,30 +1052,38 @@ class Schematic {
     }
   }
 
-  // Handle keyboard input and emulate these keys as physical keys.
-  handleKey(e, pressed) {
-    let key = e.key;
+  // Find the button that is pressed using this key, if there is one.
+  findButton(key) {
     if (key.length === 1) {
       key = key.toUpperCase(); // probably a key like 'A'
     }
     for (let part of this.parts.values()) {
       if (part.config.type === 'pushbutton' && part.config.key === key) {
-        if (pressed && this.pressedKeys[key] === part.id) {
-          // Repeat key (held down), ignore this event.
-          return;
-        }
-        this.simulator.worker.postMessage({
-          type: 'input',
-          id: part.id,
-          event: pressed ? 'press' : 'release',
-        });
-        if (pressed) {
-          this.pressedKeys[key] = part.id;
-        } else {
-          delete this.pressedKeys[key];
-        }
-        return;
+        return part;
       }
+    }
+  }
+
+  // Handle keyboard input and emulate these keys as physical keys.
+  handleKey(e, pressed) {
+    let part = this.parts && this.findButton(e.key);
+    if (!part) {
+      return;
+    }
+    let key = part.config.key;
+    if (pressed && this.pressedKeys[key] === part.id) {
+      // Repeat key (held down), ignore this event.
+      return;
+    }
+    this.simulator.worker.postMessage({
+      type: 'input',
+      id: part.id,
+      event: pressed ? 'press' : 'release',
+    });
+    if (pressed) {
+      this.pressedKeys[key] = part.id;
+    } else {
+      delete this.pressedKeys[key];
     }
   }
 
@@ -697,6 +1106,39 @@ class Schematic {
     let cursorX = ((e.clientX - schematicRect.left) - schematicRect.width/2) / pixelsPerMillimeter;
     let cursorY = ((e.clientY - schematicRect.top) - schematicRect.height/2) / pixelsPerMillimeter;
     return [cursorX, cursorY];
+  }
+
+  // Show all parts, as large as possible.
+  zoomToFit() {
+    const margin = 5; // millimeters
+    const maxScale = 4;
+    let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+    let include = (x, y, width, height) => {
+      left = Math.min(left, x - width/2);
+      right = Math.max(right, x + width/2);
+      top = Math.min(top, y - height/2);
+      bottom = Math.max(bottom, y + height/2);
+    };
+    for (let part of this.parts.values()) {
+      if (part.container) {
+        let {width, height} = part.boundingSize();
+        include(part.data.x, part.data.y, width, height);
+      }
+    }
+    let {width, height} = this.simulator.schematicRect;
+    if (this.root.querySelector('.schematic-view')) {
+      height -= 90; // space for the buttons at the top and bottom
+    }
+    this.scale = Math.min(maxScale,
+      width / pixelsPerMillimeter / (right - left + margin*2),
+      height / pixelsPerMillimeter / (bottom - top + margin*2));
+    this.moveTo(-(left + right) / 2 * this.scale, -(top + bottom) / 2 * this.scale);
+  }
+
+  // Go back to the initial zoom level and position.
+  resetView() {
+    this.scale = 1;
+    this.moveTo(0, 0);
   }
 
   // Increase or decrease the scale factor with the given amount.
@@ -754,6 +1196,20 @@ class Schematic {
     }
     // Update tooltip location (if visible).
     this.simulator.tooltip.updatePosition();
+    this.#updateView();
+  }
+
+  // Let the styles match the current zoom level and position.
+  #updateView() {
+    // Distance between the dots in the background, which is 5mm unless they
+    // would be too close together or too far apart.
+    let gridSize = 5 * this.scale * pixelsPerMillimeter;
+    gridSize *= 2 ** -Math.round(Math.log2(gridSize / 20));
+    let style = this.schematic.style;
+    style.setProperty('--grid-size', gridSize + 'px');
+    style.setProperty('--grid-x', this.translateX * pixelsPerMillimeter + 'px');
+    style.setProperty('--grid-y', this.translateY * pixelsPerMillimeter + 'px');
+    this.simulator.schematicEditor.updateTools();
   }
 
   // Create a 'config' struct with a flattened view of the schematic, to be sent
@@ -1342,6 +1798,7 @@ class Part {
     this.pins = {};
     this.parent = parent;
     this.tooltipPin = null;
+    this.releaseCallbacks = []; // to release pressed buttons
 
     // Update data if needed.
     data.rotation = data.rotation || 0;
@@ -1432,35 +1889,8 @@ class Part {
       this.rootElement.style.setProperty('--plastic', 'rgba(' + r/2 + ', ' + g/2 + ', ' + b/2 + ', 0.8)');
     }
 
-    // Make the part draggable with a mouse.
+    svgObjects.set(this.container, this);
     this.container.ondragstart = e => false;
-    this.container.onmousedown = function(e) {
-      if (newWire || newPart) {
-        // Don't drag while in the process of adding a new wire.
-        return;
-      }
-      if (e.button !== 0) {
-        // Only handle button presses with the left button.
-        return;
-      }
-      this.select();
-      // Logical cursor position.
-      let [cursorX, cursorY] = this.schematic.cursorPosition(e);
-      partMovement = {
-        part: this,
-        initialCursorX: cursorX,
-        initialCursorY: cursorY,
-        initialPositionX: this.data.x,
-        initialPositionY: this.data.y,
-      };
-    }.bind(this);
-
-    // Make the part selectable.
-    this.container.addEventListener('click', e => {
-      e.preventDefault();
-      e.stopPropagation();
-      this.select();
-    });
 
     // Detect parts inside the SVG file. They have a tag like
     // data-part="led".
@@ -1476,7 +1906,6 @@ class Part {
 
     // Detect pins inside the SVG file. They have an attribute like
     // data-pin="D5".
-    let wireGroup = schematic.querySelector('.schematic-wires');
     for (let el of this.rootElement.querySelectorAll('[data-pin]')) {
       if (el.dataset.pin.includes('.')) {
         console.warn('pin name contains dot:', el.dataset.pin);
@@ -1494,41 +1923,7 @@ class Part {
       let pin = new Pin(this, el.dataset.pin, el, dot);
       this.pins[pin.name] = pin;
 
-      // Create a wire by clicking on the pin.
-      el.addEventListener('click', e => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (newWire === null) {
-          // Create new wire.
-          newWire = new Wire(this.schematic, pin, null);
-          newWire.updateFrom();
-          newWire.updateToMovement(e.pageX, e.pageY);
-          wireGroup.appendChild(newWire.line);
-          this.schematic.simulator.root.classList.add('adding-wire');
-        } else if (newWire.from === pin) {
-          // Cancel the creation of this wire: it doesn't go anywhere.
-          newWire.remove();
-        } else {
-          let config = {from: newWire.from.id, to: pin.id};
-          if (this.schematic.findWire(config.from, config.to) >= 0) {
-            // This wire already exists. Remove the to-be-created wire.
-            console.warn('ignoring duplicate wire');
-            newWire.remove();
-            return;
-          }
-          // Finish creation of the wire.
-          newWire.setTo(pin);
-          this.schematic.state.wires.push(config);
-          this.schematic.simulator.saveState();
-          this.schematic.simulator.worker.postMessage({
-            type: 'add',
-            wires: [config],
-          });
-          newWire.select();
-          newWire = null;
-          this.schematic.simulator.root.classList.remove('adding-wire');
-        }
-      });
+      svgObjects.set(el, pin);
 
       // Show a tooltip when hovering over the pin.
       let pinTitle = el.dataset.title || pin.name;
@@ -1568,24 +1963,35 @@ class Part {
           });
         }
       };
-      el.addEventListener('mousedown', e => {
-        setPressed(true);
+      this.releaseCallbacks.push(() => setPressed(false));
+      el.addEventListener('pointerdown', e => {
+        if (e.button === 0) {
+          setPressed(true);
+        }
       });
-      el.addEventListener('mouseup', e => {
+      el.addEventListener('pointerup', e => {
         setPressed(false);
       });
-      el.addEventListener('mouseenter', e => {
+      el.addEventListener('pointercancel', e => {
+        setPressed(false);
+      });
+      el.addEventListener('pointerenter', e => {
         el.style.setProperty('--hover', '1');
       })
-      el.addEventListener('mouseleave', e => {
+      el.addEventListener('pointerleave', e => {
         el.style.setProperty('--hover', '0');
         // This can sometimes happen when pressing and dragging. Without the
-        // mouseleave event, the button would remain in the 'pressed' state.
+        // pointerleave event, the button would remain in the 'pressed' state.
         setPressed(false);
       });
     }
 
     return this.container;
+  }
+
+  // Release the buttons that are being pressed on this part.
+  releaseButtons() {
+    this.releaseCallbacks.forEach(release => release());
   }
 
   setRootElement(el) {
@@ -1642,6 +2048,20 @@ class Part {
     }
 
     return [parts, wires];
+  }
+
+  // Return the size in millimeters of the box around this part, including
+  // rotation.
+  boundingSize() {
+    let width = parseUnitMM(this.width);
+    let height = parseUnitMM(this.height);
+    let r = this.data.rotation / 180 * Math.PI;
+    let cos = Math.abs(Math.cos(r));
+    let sin = Math.abs(Math.sin(r));
+    return {
+      width: width * cos + height * sin,
+      height: width * sin + height * cos,
+    };
   }
 
   // Set a new (x, y) position in millimeters, relative to the center.
@@ -1708,17 +2128,8 @@ class Part {
     }
   }
 
-  select() {
-    if (selected) {
-      selected.deselect();
-    }
-    this.container.classList.add('selected');
-    selected = this;
-  }
-
-  deselect() {
-    this.container.classList.remove('selected');
-    selected = null;
+  setSelected(selected) {
+    this.container.classList.toggle('selected', selected);
   }
 
   // Remove the part everywhere, recursively, both in the UI and in the saved
@@ -1908,11 +2319,7 @@ class Wire {
     }
     this.line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
     this.line.classList.add('wire');
-    this.line.addEventListener('click', e => {
-      e.preventDefault();
-      e.stopPropagation();
-      this.select();
-    });
+    svgObjects.set(this.line, this);
     this.line.addEventListener('mouseenter', e => {
       if (this.from && this.to) {
         highlightConnection(this.from.connected);
@@ -1966,13 +2373,13 @@ class Wire {
     this.updateTo();
   }
 
-  // Update 'to' position based on the given page coordinates. Called from a
-  // mousemove event when in the process of creating a new wire.
-  updateToMovement(pageX, pageY) {
+  // Update 'to' position based on the position of the pointer. Called from a
+  // pointermove event when in the process of creating a new wire.
+  updateToMovement(clientX, clientY) {
     // Calculate x2/y2 based on pointer position.
     let schematicRect = this.schematic.simulator.schematicRect;
-    this.x2 = pageX - schematicRect.x - schematicRect.width/2;
-    this.y2 = pageY - schematicRect.y - schematicRect.height/2;
+    this.x2 = clientX - schematicRect.x - schematicRect.width/2;
+    this.y2 = clientY - schematicRect.y - schematicRect.height/2;
     // Reduce length of the wire slightly so that hover still works.
     let width = this.x2 - this.x1;
     let height = this.y2 - this.y1;
@@ -1991,26 +2398,12 @@ class Wire {
     this.line.setAttribute('y2', this.y2);
   }
 
-  select() {
-    if (selected) {
-      selected.deselect();
-    }
-    this.line.classList.add('selected');
-    selected = this;
-  }
-
-  deselect() {
-    this.line.classList.remove('selected');
-    selected = null;
+  setSelected(selected) {
+    this.line.classList.toggle('selected', selected);
   }
 
   // Remove the line everwhere: from the UI and from the associated Pin objects.
   remove() {
-    if (this === newWire) {
-      newWire = null;
-      this.schematic.simulator.root.classList.remove('adding-wire');
-    }
-
     // This connection might be highlighted right now. Make sure it is properly
     // un-highlighted.
     unhighlightConnection(this.from.connected);
@@ -2038,83 +2431,16 @@ class Wire {
   }
 }
 
-// Code to handle dragging of parts and creating of wires.
-// More information: https://javascript.info/mouse-drag-and-drop
-
-let partMovement = null;
-let newWire = null;
+// Part from the Add tab that follows the mouse until it is placed.
 let newPart = null;
-let selected = null;
-let schematicPan = null;
 
 document.addEventListener('mousemove', e => {
-  if (partMovement) {
-    let part = partMovement.part;
-    let [cursorX, cursorY] = part.schematic.cursorPosition(e);
-    let changeX = (cursorX - partMovement.initialCursorX) / part.schematic.scale;
-    let changeY = (cursorY - partMovement.initialCursorY) / part.schematic.scale;
-    part.setPosition(partMovement.initialPositionX+changeX, partMovement.initialPositionY+changeY);
-  }
   if (newPart) {
-    // Follow the mouse position.
     let schematic = newPart.schematic;
-    let [cursorX, cursorY] = newPart.schematic.cursorPosition(e);
+    let [cursorX, cursorY] = schematic.cursorPosition(e);
     let posX = (cursorX - schematic.translateX) / schematic.scale;
     let posY = (cursorY - schematic.translateY) / schematic.scale;
     newPart.setPosition(posX, posY);
-  }
-  if (newWire) {
-    newWire.updateToMovement(e.pageX, e.pageY);
-  }
-  if (schematicPan) {
-    let [cursorX, cursorY] = schematicPan.schematic.cursorPosition(e);
-    let translateX = schematicPan.initialTranslateX + (cursorX - schematicPan.initialCursorX);
-    let translateY = schematicPan.initialTranslateY + (cursorY - schematicPan.initialCursorY);
-    schematicPan.schematic.moveTo(translateX, translateY);
-  }
-});
-
-document.addEventListener('mouseup', e => {
-  if (partMovement){
-    partMovement.part.schematic.simulator.saveState();
-    partMovement = null;
-  }
-});
-
-document.addEventListener('click', e => {
-  if (newWire) {
-    // Clicked anywhere other than a pin while creating a new wire. Interpret
-    // this as cancelling the 'create wire' operation.
-    newWire.remove();
-  } else if (selected) {
-    selected.deselect();
-  }
-});
-
-document.addEventListener('keydown', e => {
-  if ((e.key === 'Escape' || e.key == 'Delete') && newWire) {
-    // Cancel the creation of a new wire.
-    e.preventDefault();
-    newWire.remove();
-  } else if ((e.key === 'Escape' || e.key == 'Delete') && newPart) {
-    // Cancel the creation of a new part.
-    e.preventDefault();
-    newPart.remove();
-  } else if (e.key === 'Escape' && selected) {
-    selected.deselect();
-  } else if (e.key === 'Delete' && selected) {
-    if (selected.id === 'main') {
-      console.warn('not removing main part');
-      return;
-    }
-    let simulator = selected.schematic.simulator;
-    let message = selected.remove();
-    selected = null;
-    simulator.saveState();
-    simulator.worker.postMessage(message);
-  } else if (e.key.toLowerCase() === 'r' && selected) {
-    selected.rotate(e.key === 'r' ? 45 : -45);
-    selected.schematic.simulator.saveState();
   }
 });
 

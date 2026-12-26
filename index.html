@@ -41,6 +41,26 @@
             <img src="resources/codicon/play.svg" class="button-img-play" alt=""/>
           </button>
         </div>
+        <div class="schematic-view" role="toolbar" aria-label="View">
+          <button type="button" data-action="zoom-out" title="Zoom out (-)" aria-label="Zoom out (-)"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8h9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" class="zoom-level" data-action="zoom-reset" title="Reset zoom (0)" aria-label="Reset zoom">100%</button>
+          <button type="button" data-action="zoom-in" title="Zoom in (+)" aria-label="Zoom in (+)"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 8h9M8 3.5v9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button type="button" data-action="zoom-fit" title="Show everything (F)" aria-label="Show everything (F)"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M2.5 6V2.5H6M10 2.5h3.5V6M13.5 10v3.5H10M6 13.5H2.5V10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <details class="schematic-help">
+            <summary title="Mouse and keyboard controls" aria-label="Mouse and keyboard controls">?</summary>
+            <dl>
+              <dt>Pan</dt><dd>Drag empty space, or use the arrow keys</dd>
+              <dt>Zoom</dt><dd>Scroll, pinch, or use + and -</dd>
+              <dt>Reset zoom</dt><dd>0</dd>
+              <dt>Show everything</dt><dd>F</dd>
+              <dt>Draw a wire</dt><dd>Click two pins</dd>
+              <dt>Move</dt><dd>Drag a part</dd>
+              <dt>Rotate</dt><dd>R, or Shift+R</dd>
+              <dt>Delete</dt><dd>Delete</dd>
+              <dt>Cancel</dt><dd>Esc</dd>
+            </dl>
+          </details>
+        </div>
         <svg class="schematic" tabindex="0">
           <g class="schematic-wrapper" style="transform: translate(50%, 50%)">
             <g class="schematic-parts"></g>
