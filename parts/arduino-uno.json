@@ -68,6 +68,6 @@
         {"from": "mcu.PC3", "to": "A3"},
         {"from": "mcu.PC4", "to": "A4"},
         {"from": "mcu.PC5", "to": "A5"},
-        {"from": "mcu.PB5", "to": "led.cathode"}
+        {"from": "mcu.PB5", "to": "led.anode"}
     ]
 }

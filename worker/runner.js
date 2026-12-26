@@ -302,6 +302,7 @@ class Runner {
           this.addTask();
           this.postMessage({
             type: 'gpio-set',
+            time: this.clock.now(),
             pin: pin,
             high: high ? true : false,
           })

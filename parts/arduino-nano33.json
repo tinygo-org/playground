@@ -86,6 +86,6 @@
         {"from": "vcc",      "to": "5V"},
         {"from": "gnd",      "to": "GND#2"},
         {"from": "vcc",      "to": "VIN"},
-        {"from": "mcu.PA17", "to": "led.cathode"}
+        {"from": "mcu.PA17", "to": "led.anode"}
     ]
 }

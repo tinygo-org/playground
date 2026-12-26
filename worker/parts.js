@@ -1,5 +1,9 @@
 'use strict';
 
+// Pin number of machine.NoPin, used for pins that are not connected. See
+// https://github.com/tinygo-org/tinygo/blob/v0.44.0/src/machine/machine.go#L49
+const noPinNumber = 255;
+
 // A pin is one pin of a part. It can be in various states (floating, low,
 // high) and it's possible to sample the current state (low, high) from it.
 class Pin {
@@ -339,7 +343,9 @@ class MCU extends Part {
 
   constructor(schematic, config) {
     super(schematic, config);
-    this.pins[255] = new Pin(config.id + '.NoPin', this);
+    let noPin = new Pin(config.id + '.NoPin', this);
+    noPin.number = noPinNumber;
+    this.pins[noPinNumber] = noPin;
     for (let [name, number] of Object.entries(config.pins)) {
       let pin = new Pin(config.id + '.' + name, this);
       pin.number = number;
@@ -390,7 +396,7 @@ class MCU extends Part {
       // the runner.
       this.workerBuffer = new Int32Array(msg.dataBuffer);
       // Update pin states.
-      for (let i=0; i<255; i++) {
+      for (let i=0; i<noPinNumber; i++) {
         let pin = this.pins[i];
         if (pin !== undefined) {
           let state = pin.getNumeric();
@@ -401,6 +407,7 @@ class MCU extends Part {
       this.getPin(msg.pin).setState(msg.state);
       this.#finishedTask();
     } else if (msg.type === 'gpio-set') {
+      this.schematic.time = msg.time;
       this.getPin(msg.pin).set(msg.high);
       this.#finishedTask();
     } else if (msg.type === 'pwm-configure') {
@@ -532,6 +539,10 @@ class LED extends Part {
     this.on = null;
     this.pwmPeriod = 0;
     this.pwmDutyCycle = 0;
+    this.level = null; // whether it is on right now
+    this.scanTimer = null; // set while the LED is part of a matrix
+    this.turnedOn = NaN;
+    this.onDuration = 0;
   }
 
   notifyPinUpdate() {
@@ -548,19 +559,20 @@ class LED extends Part {
     let period = 0;
     let dutyCycle = 0;
     if (anode && this.pins.cathode.net.state === 'pwm') {
-      // Cathode is connected to PWM output.
+      // Cathode is connected to PWM output, so the LED is on when it is low.
+      // TODO: the blinking is out of phase, the first part should be off.
       period = this.pins.cathode.net.extra.period;
-      dutyCycle = this.pins.cathode.net.extra.dutyCycle;
+      dutyCycle = 1-this.pins.cathode.net.extra.dutyCycle;
     } else if (cathode && this.pins.anode.net.state === 'pwm') {
       // Anode is connected to PWM output.
-      // TODO: invert duty cycle (first part high and later part 0) instead of
-      // just inverting the duty cycle value.
       period = this.pins.anode.net.extra.period;
-      dutyCycle = 1-this.pins.anode.net.extra.dutyCycle;
+      dutyCycle = this.pins.anode.net.extra.dutyCycle;
     }
 
     if (period !== 0) {
       // PWM
+      this.level = null;
+      this.#stopScan();
       if (period > 1000/30) {
         // Longer period, use animation.
         this.pwmPeriod = period;
@@ -574,12 +586,53 @@ class LED extends Part {
       // TODO: change power state together with the blinking?
       this.powerState.update(this.current * dutyCycle);
       this.notifyUpdate();
-    } else if (on !== this.on) {
+    } else if (on !== this.level) {
+      this.level = on;
       this.pwmPeriod = 0;
-      this.on = on;
-      this.powerState.update(this.current * on);
-      this.notifyUpdate();
+      if (!this.#updateScan()) {
+        this.#setBrightness(on);
+      }
     }
+  }
+
+  #setBrightness(brightness, dutyCycle = brightness) {
+    this.on = brightness;
+    this.powerState.update(this.current * dutyCycle);
+    this.notifyUpdate();
+  }
+
+  #stopScan() {
+    clearTimeout(this.scanTimer);
+    this.scanTimer = null;
+  }
+
+  // The rows of a LED matrix are turned on one by one, too fast to see. Show
+  // the average brightness instead. Returns whether this LED is in a matrix.
+  #updateScan() {
+    const maxPeriod = 40; // milliseconds
+    let now = this.schematic.time;
+    if (!this.level) {
+      this.onDuration = now - this.turnedOn;
+      return this.scanTimer !== null;
+    }
+    let period = now - this.turnedOn;
+    this.turnedOn = now;
+    if (!(period > 0 && period < maxPeriod)) {
+      this.#stopScan();
+      return false;
+    }
+    // Eyes are more sensitive to small changes in the dark.
+    let dutyCycle = this.onDuration / period;
+    let brightness = Math.sqrt(dutyCycle);
+    if (this.scanTimer === null || Math.abs(brightness - this.on) > 0.03) {
+      this.#setBrightness(brightness, dutyCycle);
+    }
+    clearTimeout(this.scanTimer);
+    this.scanTimer = setTimeout(() => {
+      this.scanTimer = null;
+      this.#setBrightness(this.level);
+    }, maxPeriod * 2);
+    return true;
   }
 
   getState() {
