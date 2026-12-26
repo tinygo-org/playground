@@ -154,6 +154,35 @@ body:not(.vscode) {
     pointer-events: none;
 }
 
+/* Mouse cursors, to show what clicking or dragging does */
+
+.simulator .schematic {
+    user-select: none;
+    -webkit-user-select: none;
+}
+.simulator.can-pan .schematic {
+    cursor: grab;
+}
+.simulator .board-container {
+    cursor: move;
+    touch-action: none;
+}
+.simulator [data-clickarea],
+.simulator .wire {
+    cursor: pointer;
+}
+.simulator [data-pin],
+.simulator.adding-wire .schematic,
+.simulator.adding-wire .schematic * {
+    cursor: crosshair;
+}
+.simulator.panning .schematic,
+.simulator.panning .schematic *,
+.simulator.moving .schematic,
+.simulator.moving .schematic * {
+    cursor: grabbing;
+}
+
 /* Tooltip for pin names */
 .simulator .schematic-tooltip {
     position: absolute;

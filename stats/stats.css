@@ -1,0 +1,45 @@
+body {
+  background: var(--pg-chrome);
+}
+.container {
+  max-width: 1040px;
+  padding: 0 16px 48px;
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 24px 0;
+}
+header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+main > p {
+  max-width: 72ch;
+  color: var(--pg-muted);
+}
+#pages,
+canvas {
+  margin-bottom: 32px;
+  padding: 16px;
+  border: 1px solid var(--pg-border);
+  border-radius: 12px;
+  background: var(--pg-surface);
+}
+#pages {
+  overflow-x: auto;
+}
+#pages .table {
+  --bs-table-bg: transparent;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+#pages tbody tr:last-child td {
+  border-bottom: 0;
+}
+#pages input {
+  accent-color: var(--pg-accent);
+}

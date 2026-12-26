@@ -1,73 +1,27 @@
-/* Make Bootstrap automatically switch dark/light theme based on the dark mode
- * setting of the OS/browser.
- * See: https://github.com/twbs/bootstrap/issues/37973#issuecomment-1987272883
- */
-@media (prefers-color-scheme: dark) {
-  /* These values were copied directly from dev tools. */
-  :root {
-    color-scheme: dark;
-    --bs-body-color: #dee2e6;
-    --bs-body-color-rgb: 222,226,230;
-    --bs-body-bg: #212529;
-    --bs-body-bg-rgb: 33,37,41;
-    --bs-emphasis-color: #fff;
-    --bs-emphasis-color-rgb: 255,255,255;
-    --bs-secondary-color: rgba(222, 226, 230, 0.75);
-    --bs-secondary-color-rgb: 222,226,230;
-    --bs-secondary-bg: #343a40;
-    --bs-secondary-bg-rgb: 52,58,64;
-    --bs-tertiary-color: rgba(222, 226, 230, 0.5);
-    --bs-tertiary-color-rgb: 222,226,230;
-    --bs-tertiary-bg: #2b3035;
-    --bs-tertiary-bg-rgb: 43,48,53;
-    --bs-primary-text-emphasis: #6ea8fe;
-    --bs-secondary-text-emphasis: #a7acb1;
-    --bs-success-text-emphasis: #75b798;
-    --bs-info-text-emphasis: #6edff6;
-    --bs-warning-text-emphasis: #ffda6a;
-    --bs-danger-text-emphasis: #ea868f;
-    --bs-light-text-emphasis: #f8f9fa;
-    --bs-dark-text-emphasis: #dee2e6;
-    --bs-primary-bg-subtle: #031633;
-    --bs-secondary-bg-subtle: #161719;
-    --bs-success-bg-subtle: #051b11;
-    --bs-info-bg-subtle: #032830;
-    --bs-warning-bg-subtle: #332701;
-    --bs-danger-bg-subtle: #2c0b0e;
-    --bs-light-bg-subtle: #343a40;
-    --bs-dark-bg-subtle: #1a1d20;
-    --bs-primary-border-subtle: #084298;
-    --bs-secondary-border-subtle: #41464b;
-    --bs-success-border-subtle: #0f5132;
-    --bs-info-border-subtle: #087990;
-    --bs-warning-border-subtle: #997404;
-    --bs-danger-border-subtle: #842029;
-    --bs-light-border-subtle: #495057;
-    --bs-dark-border-subtle: #343a40;
-    --bs-heading-color: inherit;
-    --bs-link-color: #6ea8fe;
-    --bs-link-hover-color: #8bb9fe;
-    --bs-link-color-rgb: 110,168,254;
-    --bs-link-hover-color-rgb: 139,185,254;
-    --bs-code-color: #e685b5;
-    --bs-highlight-color: #dee2e6;
-    --bs-highlight-bg: #664d03;
-    --bs-border-color: #495057;
-    --bs-border-color-translucent: rgba(255, 255, 255, 0.15);
-    --bs-form-valid-color: #75b798;
-    --bs-form-valid-border-color: #75b798;
-    --bs-form-invalid-color: #ea868f;
-    --bs-form-invalid-border-color: #ea868f;
-  }
-  .btn-close {
-    filter: var(--bs-btn-close-white-filter);
-  }
-}
-
-
 /* scaffolding */
 :root {
-	font-family: sans-serif;
+	font-family: var(--bs-body-font-family);
+}
+
+/* Map the simulator colors to the playground theme. */
+body:not(.vscode) {
+	--vscode-button-background: var(--pg-accent);
+	--vscode-button-foreground: var(--pg-on-accent);
+	--vscode-button-hoverBackground: var(--pg-accent-hover);
+	--vscode-editor-background: var(--pg-surface);
+	--vscode-editor-font-family: var(--pg-mono);
+	--vscode-editorHoverWidget-background: var(--pg-surface);
+	--vscode-editorHoverWidget-border: var(--pg-border);
+	--vscode-editorHoverWidget-foreground: var(--pg-text);
+	--vscode-panelTitle-activeBorder: var(--pg-accent);
+	--vscode-panelTitle-activeForeground: var(--pg-text);
+	--vscode-panelTitle-inactiveForeground: var(--pg-muted);
+	--vscode-settings-dropdownBackground: var(--pg-surface);
+	--vscode-settings-dropdownBorder: var(--pg-border);
+	--vscode-settings-dropdownForeground: var(--pg-text);
+	--vscode-panel-background: var(--pg-chrome);
+	--vscode-panel-border: var(--pg-border);
+	--vscode-terminal-foreground: var(--pg-text);
 }
 
 /* layout */
@@ -82,8 +36,10 @@ body {
 header {
 	display: flex;
 	align-items: center;
-	border-bottom: 1px solid var(--vscode-panel-border);
-	background: var(--vscode-panel-background);
+	gap: 8px;
+	padding: 10px 16px;
+	border-bottom: 1px solid var(--pg-border);
+	background: var(--pg-chrome);
 }
 
 
@@ -138,21 +94,297 @@ body:not(.vscode) .simulator {
 /* header */
 
 header h1 {
-	margin: 8px;
-	font-size: 1.3rem;
+	margin: 0 12px 0 0;
+	font-size: 1.125rem;
+	white-space: nowrap;
 }
-
-header > *:not(h1) {
-	margin: 4px 4px 4px 0;
+#btn-about {
+	margin-left: auto;
 }
-
+#target {
+	min-width: 0;
+}
+#target > button {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+#target .dropdown-menu {
+	--bs-dropdown-bg: var(--pg-surface);
+	--bs-dropdown-border-color: var(--pg-border);
+	--bs-dropdown-border-radius: 12px;
+	--bs-dropdown-font-size: 0.875rem;
+	--bs-dropdown-link-hover-bg: var(--pg-chrome);
+	--bs-dropdown-link-active-bg: var(--pg-accent-soft);
+	--bs-dropdown-link-active-color: var(--pg-text);
+	--bs-dropdown-item-padding-x: 12px;
+	--bs-dropdown-item-padding-y: 7px;
+	max-width: calc(100vw - 32px);
+	max-height: calc(100vh - 80px);
+	padding: 6px;
+	overflow-y: auto;
+	box-shadow: var(--pg-shadow);
+}
+#target .dropdown-item {
+	border-radius: 7px;
+}
+#target .dropdown-item.active {
+	font-weight: 600;
+}
 #target .project-name {
 	display: flex;
+	align-items: center;
 	justify-content: space-between;
 }
+#target .project-name .text {
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
 #target .project-name .buttons {
+	flex-shrink: 0;
 	margin-left: 16px;
 }
 .edit-symbol {
 	transform: scaleX(-1);
+}
+
+@media screen and (max-width: 560px) {
+	header {
+		flex-wrap: wrap;
+	}
+	header h1 {
+		flex: 1 0 calc(100% - 120px);
+		margin: 0;
+	}
+	#btn-about {
+		order: 1;
+	}
+	#target {
+		order: 2;
+		flex: 1 1 calc(100% - 200px);
+	}
+	#btn-flash {
+		order: 3;
+	}
+}
+
+/* editor */
+
+#editor .cm-scroller {
+	padding: 8px 0;
+	font-family: var(--pg-mono);
+	line-height: 1.6;
+}
+#editor .cm-gutters {
+	border-right: none;
+	color: var(--pg-muted);
+}
+#editor .cm-activeLine,
+#editor .cm-activeLineGutter {
+	background-color: color-mix(in srgb, var(--pg-accent) 8%, transparent);
+}
+
+/* simulator */
+
+#output .schematic {
+	background: radial-gradient(circle, var(--pg-grid) 1px, transparent 1.2px)
+		calc(50% + var(--grid-x, 0px)) calc(50% + var(--grid-y, 0px)) / var(--grid-size, 20px) var(--grid-size, 20px) var(--pg-surface);
+	touch-action: none;
+	outline-offset: -2px;
+}
+#output .board-container {
+	filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+}
+#output .schematic-buttons {
+	top: 8px;
+	right: 12px;
+}
+#output .schematic-button {
+	border: 1px solid var(--pg-border);
+	border-radius: 8px;
+	background: var(--pg-surface);
+	color: var(--pg-text);
+	opacity: 1;
+	transition: border-color 150ms, background-color 150ms;
+}
+#output .schematic-button:hover {
+	border-color: var(--pg-accent);
+	background: var(--pg-accent-soft);
+}
+#output .schematic-button:disabled {
+	opacity: 0.5;
+}
+#output .schematic-button img {
+	width: 18px;
+	padding: 0;
+	filter: none;
+	/* The click handler disables its event target, which must be the button. */
+	pointer-events: none;
+}
+#output:not(.no-schematic) {
+	display: grid;
+	grid-template: auto auto / minmax(0, 1fr);
+}
+#output .schematic-view {
+	/* Position the buttons relative to the schematic, not the entire output. */
+	grid-area: 1 / 1 / 2 / 2;
+	position: absolute;
+	z-index: 1;
+	bottom: 10px;
+	left: 12px;
+	display: flex;
+	align-items: center;
+	padding: 2px;
+	border: 1px solid var(--pg-border);
+	border-radius: 9px;
+	background: var(--pg-surface);
+}
+#output.no-schematic .schematic-view {
+	display: none;
+}
+#output .schematic-view > button,
+#output .schematic-help > summary {
+	display: grid;
+	place-items: center;
+	min-width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 0;
+	border-radius: 6px;
+	background: none;
+	color: var(--pg-text);
+	cursor: pointer;
+}
+#output .schematic-view > button:hover,
+#output .schematic-help > summary:hover {
+	background: var(--pg-accent-soft);
+}
+#output .schematic-view > .zoom-level {
+	width: 46px;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+}
+#output .schematic-help > summary {
+	font-weight: 600;
+	list-style: none;
+}
+#output .schematic-help > summary::-webkit-details-marker {
+	display: none;
+}
+#output .schematic-help > dl {
+	position: absolute;
+	bottom: calc(100% + 6px);
+	left: -1px;
+	display: grid;
+	grid-template-columns: auto auto;
+	gap: 3px 14px;
+	width: max-content;
+	max-width: 460px;
+	max-height: 390px;
+	margin: 0;
+	padding: 12px 14px;
+	overflow: auto;
+	border: 1px solid var(--pg-border);
+	border-radius: 9px;
+	background: var(--pg-surface);
+	box-shadow: var(--pg-shadow);
+	font-size: 12px;
+}
+#output .schematic-help dd {
+	margin: 0;
+	color: var(--pg-muted);
+}
+#output .schematic-tooltip {
+	border-radius: 6px;
+}
+
+#output .tabbar {
+	gap: 4px;
+	padding: 0 12px;
+	border-bottom: 1px solid var(--pg-border);
+}
+#output.no-schematic .tabbar {
+	flex-basis: 48px;
+	align-items: flex-end;
+}
+#output .tabbar > .tab {
+	padding: 0 8px;
+}
+#output .tabbar > .tab a {
+	display: inline-block;
+	border-bottom-width: 2px;
+	font-size: 0.8125rem;
+	font-weight: 500;
+	line-height: 38px;
+	text-transform: none;
+}
+#output .tabcontent {
+	height: 220px;
+	font-size: 0.875rem;
+}
+#output.no-schematic .tabcontent {
+	flex: 1 0 220px;
+}
+#output .terminal,
+#output .tabcontent > .content {
+	padding: 12px 20px;
+}
+#output .terminal > .message.info {
+	color: var(--pg-muted);
+}
+#output .panel-properties > .content,
+#output .power-table {
+	column-gap: 16px;
+	row-gap: 4px;
+	font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-color-scheme: dark) {
+	#output .board-container,
+	#output .part-image {
+		filter: drop-shadow(0 0 0.7px rgba(255, 255, 255, 0.7)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.5));
+	}
+	#output .schematic-button img {
+		filter: invert(1);
+	}
+}
+
+@media screen and (max-width: 560px) {
+	#output .tabcontent {
+		height: 180px;
+	}
+}
+
+@media screen and (max-width: 799px) {
+	#output .schematic {
+		min-height: 280px;
+	}
+	#output .schematic-help > dl {
+		position: fixed;
+		inset: auto 12px 12px;
+		width: auto;
+		max-width: none;
+		max-height: 70vh;
+	}
+}
+
+@media screen and (min-width: 800px) {
+	#output:not(.no-schematic) {
+		grid-template-rows: minmax(140px, 1fr) auto;
+	}
+	#output:not(.no-schematic) .schematic {
+		/* Override the inline height, which is only needed on small screens. */
+		height: 100% !important;
+	}
+}
+
+/* about */
+
+#aboutModal .modal-content {
+	--bs-modal-bg: var(--pg-surface);
+	--bs-modal-border-color: var(--pg-border);
+	--bs-modal-border-radius: 14px;
+	box-shadow: var(--pg-shadow);
+}
+#aboutModal li + li {
+	margin-top: 6px;
 }
