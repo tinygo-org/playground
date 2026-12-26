@@ -1,5 +1,9 @@
 'use strict';
 
+// Pin number of machine.NoPin, used for pins that are not connected. See
+// https://github.com/tinygo-org/tinygo/blob/v0.44.0/src/machine/machine.go#L49
+const noPinNumber = 255;
+
 // A pin is one pin of a part. It can be in various states (floating, low,
 // high) and it's possible to sample the current state (low, high) from it.
 class Pin {
@@ -339,8 +343,9 @@ class MCU extends Part {
 
   constructor(schematic, config) {
     super(schematic, config);
-    this.pins[255] = new Pin(config.id + '.NoPin', this);
-    this.pins[255].number = 255;
+    let noPin = new Pin(config.id + '.NoPin', this);
+    noPin.number = noPinNumber;
+    this.pins[noPinNumber] = noPin;
     for (let [name, number] of Object.entries(config.pins)) {
       let pin = new Pin(config.id + '.' + name, this);
       pin.number = number;
@@ -391,7 +396,7 @@ class MCU extends Part {
       // the runner.
       this.workerBuffer = new Int32Array(msg.dataBuffer);
       // Update pin states.
-      for (let i=0; i<255; i++) {
+      for (let i=0; i<noPinNumber; i++) {
         let pin = this.pins[i];
         if (pin !== undefined) {
           let state = pin.getNumeric();
