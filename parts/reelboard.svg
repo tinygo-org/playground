@@ -1,16 +1,99 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- note: setting the viewBox at the bounding box of the PCB, for easier copy-pasting between boards -->
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 92.54 70" width="92.54mm" height="70mm">
-  <!-- PCB, TODO: the holes -->
-  <path d="M 2.54,0 H 92.54 V 63 H 73.54 V 70 H 21.54 V 63 H 2.54 V 55.88 L 0,53.34 V 20.32 L 2.54,17.78 Z"
-    fill="#403446"/>
+  <!-- shared materials and small components -->
+  <defs>
+    <linearGradient id="reel-pcb" x2="1" y2="1"><stop stop-color="#57465f"/><stop offset="1" stop-color="#2c2331"/></linearGradient>
+    <linearGradient id="reel-metal" x2="0" y2="1"><stop stop-color="#8f959a"/><stop offset=".12" stop-color="#f5f6f7"/><stop offset=".5" stop-color="#c3c7ca"/><stop offset=".88" stop-color="#dfe1e3"/><stop offset="1" stop-color="#7b8085"/></linearGradient>
+    <linearGradient id="reel-shield" x2="1" y2="1"><stop stop-color="#eceeef"/><stop offset=".5" stop-color="#bfc3c6"/><stop offset="1" stop-color="#d9dbdd"/></linearGradient>
+    <linearGradient id="reel-gold" x2="1" y2="1"><stop stop-color="#f7e09a"/><stop offset=".5" stop-color="#d9b04a"/><stop offset="1" stop-color="#a87a24"/></linearGradient>
+    <linearGradient id="reel-tin" x2="1" y2="1"><stop stop-color="#f2f2ef"/><stop offset="1" stop-color="#97978f"/></linearGradient>
+    <linearGradient id="reel-chip" x2="1" y2="1"><stop stop-color="#45484b"/><stop offset=".35" stop-color="#2a2c2e"/><stop offset="1" stop-color="#17181a"/></linearGradient>
+    <radialGradient id="reel-lens" cx=".4" cy=".35"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#d3c99c"/></radialGradient>
+    <g id="reel-r"><rect x="-.8" y="-.4" width="1.6" height=".8" fill="url(#reel-tin)"/><rect x="-.5" y="-.4" width="1" height=".8" fill="#1d1e20"/><rect x="-.5" y="-.4" width="1" height=".2" fill="#4c4f52"/></g>
+    <g id="reel-c"><rect x="-.8" y="-.4" width="1.6" height=".8" fill="url(#reel-tin)"/><rect x="-.5" y="-.4" width="1" height=".8" fill="#a98457"/><rect x="-.5" y="-.4" width="1" height=".2" fill="#cfae84"/></g>
+  </defs>
+  <!-- PCB -->
+  <path fill="url(#reel-pcb)" stroke="#1b141f" stroke-width=".2" fill-rule="evenodd" d="
+    M 2.54,0 H 92.54 V 63 H 73.54 V 70 H 21.54 V 63 H 2.54 V 55.88 L 0,53.34 V 20.32 L 2.54,17.78 Z
+    M 7 3 a 1.6 1.6 0 1 0 .001 0 Z
+    M 88 3 a 1.6 1.6 0 1 0 .001 0 Z
+    M 7 56.8 a 1.6 1.6 0 1 0 .001 0 Z
+    M 88 56.8 a 1.6 1.6 0 1 0 .001 0 Z"/>
+  <!-- a few copper traces under the solder mask -->
+  <path d="M 30,10 H 38 L 40,12 V 17 M 30,11.5 H 37 L 38.5,13 V 17 M 60,10 H 68 L 72,14 M 60,8.5 H 70 L 74,12.5 M 30,64 V 58 L 34,54 V 48 M 40,64 V 57 L 42,55 V 48 M 50,64 V 56 L 48,54 V 48 M 60,64 V 57 L 56,53 V 48" fill="none" stroke="#8d7898" stroke-width="0.3" stroke-linejoin="round" opacity=".55"/>
+  <!-- radio module with metal shield -->
+  <g transform="translate(20, 4)">
+    <rect width="10" height="11" rx=".4" fill="url(#reel-shield)" stroke="#6f7478" stroke-width=".15"/>
+    <rect x=".4" y=".4" width="9.2" height="10.2" rx=".3" fill="none" stroke="#fff" stroke-width=".12" opacity=".7"/>
+    <circle cx="1" cy="1" r=".3" fill="#83888c"/>
+    <text x="5" y="5.08" font-size="1.2" text-anchor="middle" fill="#565b5f" font-family="sans-serif">nRF52840</text>
+    <text x="5" y="6.76" font-size="1.2" text-anchor="middle" fill="#565b5f" font-family="sans-serif">2.4 GHz</text>
+  </g>
+  <!-- debugger chip -->
+  <g transform="translate(78, 14)">
+    <path d="M -2.6,-3 H 2.6 M -2.6,3 H 2.6" stroke="#d5d5cf" stroke-width=".7" stroke-dasharray="0.27 0.27"/>
+    <path d="M -2.6,-3 H 2.6 M -2.6,3 H 2.6" stroke="#d5d5cf" stroke-width=".7" stroke-dasharray="0.27 0.27" transform="rotate(90)"/>
+    <rect x="-3" y="-3" width="6" height="6" rx=".15" fill="url(#reel-chip)" stroke="#0c0c0d" stroke-width=".1"/>
+    <circle cx="-2.22" cy="-2.22" r="0.27" fill="#0b0b0c" stroke="#55585b" stroke-width=".05"/>
+    <text y="0.33" font-size="0.95" text-anchor="middle" fill="#a9adb0" font-family="sans-serif">DAPLink</text>
+  </g>
+  <!-- accelerometer -->
+  <g transform="translate(14, 48)">
+    <path d="M -0.9,-1.3 H 0.9 M -0.9,1.3 H 0.9" stroke="#d5d5cf" stroke-width=".7" stroke-dasharray="0.33 0.33"/>
+    <path d="M -0.9,-1.3 H 0.9 M -0.9,1.3 H 0.9" stroke="#d5d5cf" stroke-width=".7" stroke-dasharray="0.33 0.33" transform="rotate(90)"/>
+    <rect x="-1.3" y="-1.3" width="2.6" height="2.6" rx=".15" fill="url(#reel-chip)" stroke="#0c0c0d" stroke-width=".1"/>
+    <circle cx="-0.96" cy="-0.96" r="0.12" fill="#0b0b0c" stroke="#55585b" stroke-width=".05"/>
+  </g>
+  <!-- humidity sensor -->
+  <g transform="translate(83, 46)">
+    <path d="M -1.1,-1.5 H 1.1 M -1.1,1.5 H 1.1" stroke="#d5d5cf" stroke-width=".7" stroke-dasharray="0.4 0.4"/>
+    <path d="M -1.1,-1.5 H 1.1 M -1.1,1.5 H 1.1" stroke="#d5d5cf" stroke-width=".7" stroke-dasharray="0.4 0.4" transform="rotate(90)"/>
+    <rect x="-1.5" y="-1.5" width="3" height="3" rx=".15" fill="url(#reel-chip)" stroke="#0c0c0d" stroke-width=".1"/>
+    <circle cx="-1.11" cy="-1.11" r="0.14" fill="#0b0b0c" stroke="#55585b" stroke-width=".05"/>
+  </g>
+  <!-- USB port -->
+  <g transform="translate(67.5, 0) rotate(90)">
+    <rect width="5" height="7.5" rx=".5" fill="url(#reel-metal)" stroke="#6c7175" stroke-width=".12"/>
+    <path d="M .55,.3 V 7.2" stroke="#7d8286" stroke-width=".15"/>
+    <path d="M 1.75,1.65 h 1.65 v .55 h -1.65 Z M 1.75,5.3 h 1.65 v .55 h -1.65 Z" fill="#4c5054"/>
+    <path d="M 1.5,3.75 H 4.7" stroke="#8a8f93" stroke-width=".12"/>
+  </g>
+  <!-- resistors and capacitors -->
+  <g>
+    <use href="#reel-c" transform="translate(33, 5) rotate(90)"/>
+    <use href="#reel-c" transform="translate(33, 8) rotate(90)"/>
+    <use href="#reel-c" transform="translate(36, 5) rotate(90)"/>
+    <use href="#reel-c" transform="translate(56, 5)"/>
+    <use href="#reel-c" transform="translate(56, 7)"/>
+    <use href="#reel-c" transform="translate(72, 18)"/>
+    <use href="#reel-c" transform="translate(83, 40)"/>
+    <use href="#reel-c" transform="translate(14, 43)"/>
+    <use href="#reel-r" transform="translate(41, 8)"/>
+    <use href="#reel-r" transform="translate(44, 8)"/>
+    <use href="#reel-r" transform="translate(50, 14)"/>
+    <use href="#reel-r" transform="translate(53, 14)"/>
+    <use href="#reel-r" transform="translate(80, 20)"/>
+    <use href="#reel-r" transform="translate(83, 20)"/>
+    <use href="#reel-r" transform="translate(12, 52)"/>
+    <use href="#reel-r" transform="translate(15, 52)"/>
+  </g>
 
   <!-- LEDs, TODO: LED on the back size -->
   <g data-part="led"/>
   <g data-part="rgbled" transform="translate(45.54, 10.16)">
-    <rect width="2.0" height="1.2" fill="black"/>
-    <rect width="2.0" height="1.2" style="fill: var(--color, black); filter: drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow));"/>
+    <rect width="2.0" height="1.2" fill="#f1efe6"/>
+    <path d="M 0,0 H .35 V 1.2 H 0 Z M 1.65,0 H 2.0 V 1.2 H 1.65 Z" fill="url(#reel-tin)"/>
+    <rect x="0.4" y="0.15" width="1.2" height="0.9" rx=".15" fill="url(#reel-lens)"/>
+    <rect width="2.0" height="1.2" style="fill: var(--shadow, transparent); filter: drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow));"/>
   </g>
+
+  <!-- e-paper glass with its flat cable -->
+  <rect x="70" y="24" width="7" height="14.4" fill="#b8742c"/>
+  <path d="M 71,25 H 77 M 71,27 H 77 M 71,29 H 77 M 71,31 H 77 M 71,33 H 77 M 71,35 H 77 M 71,37 H 77" stroke="#8a531a" stroke-width=".4"/>
+  <rect x="75.4" y="23" width="3.4" height="16.4" rx=".3" fill="#ece9df" stroke="#8d8a80" stroke-width=".15"/>
+  <rect x="17.4" y="17.4" width="55.6" height="27.6" rx=".5" fill="#e4e4df" stroke="#8f8f89" stroke-width=".25"/>
+  <rect x="19.6" y="18.6" width="50.8" height="25.2" fill="#c9c9c3"/>
 
   <!-- e-paper display -->
   <g transform="translate(20, 19) translate(0, 24.4) rotate(270)">
@@ -19,6 +102,10 @@
     </foreignObject>
   </g>
 
+  <!-- printed text -->
+  <g font-family="sans-serif" pointer-events="none">
+    <text transform="translate(47, 54.6)" font-size="3.2" text-anchor="middle" fill="#f4f4f0" font-weight="bold">reel board</text>
+  </g>
   <!-- Expansion Connector
     For pinout, see:
     https://docs.zephyrproject.org/3.0.0/boards/arm/reel_board/doc/index.html
@@ -26,118 +113,118 @@
   -->
   <g transform="translate(22.14, 64.37)" fill="transparent">
     <g data-pin="P3" transform="translate(0, 0)">
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)"/>
       <rect width="1.27" height="4" class="area"/>
     </g>
     <g data-pin="P0" data-title="P0 (x4)" transform="translate(1.27, 0)">
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37"/>
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37" transform="translate(1.27, 0)"/>
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37" transform="translate(2.54, 0)"/>
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37" transform="translate(3.81, 0)"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)" transform="translate(1.27, 0)"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)" transform="translate(2.54, 0)"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)" transform="translate(3.81, 0)"/>
       <rect width="5.08" height="4" class="area"/>
     </g>
     <g data-pin="P4" transform="translate(6.35, 0)">
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)"/>
       <rect width="1.27" height="4" class="area"/>
     </g>
     <g data-pin="P5" transform="translate(7.62, 0)">
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)"/>
       <rect width="1.27" height="4" class="area"/>
     </g>
     <g data-pin="P6" transform="translate(8.89, 0)">
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)"/>
       <rect width="1.27" height="4" class="area"/>
     </g>
     <g data-pin="P7" transform="translate(10.16, 0)">
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)"/>
       <rect width="1.27" height="4" class="area"/>
     </g>
     <g data-pin="P1" data-title="P1 (x4)" transform="translate(11.43, 0)">
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37"/>
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37" transform="translate(1.27, 0)"/>
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37" transform="translate(2.54, 0)"/>
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37" transform="translate(3.81, 0)"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)" transform="translate(1.27, 0)"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)" transform="translate(2.54, 0)"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)" transform="translate(3.81, 0)"/>
       <rect width="5.08" height="4" class="area"/>
     </g>
     <g data-pin="P8" transform="translate(16.51, 0)">
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)"/>
       <rect width="1.27" height="4" class="area"/>
     </g>
     <g data-pin="P9" transform="translate(17.78, 0)">
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)"/>
       <rect width="1.27" height="4" class="area"/>
     </g>
     <g data-pin="P10" transform="translate(19.05, 0)">
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)"/>
       <rect width="1.27" height="4" class="area"/>
     </g>
     <g data-pin="P11" transform="translate(20.32, 0)">
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)"/>
       <rect width="1.27" height="4" class="area"/>
     </g>
     <g data-pin="P12" transform="translate(21.59, 0)">
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)"/>
       <rect width="1.27" height="4" class="area"/>
     </g>
     <g data-pin="P2" data-title="P2 (x4)" transform="translate(22.86, 0)">
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37"/>
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37" transform="translate(1.27, 0)"/>
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37" transform="translate(2.54, 0)"/>
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37" transform="translate(3.81, 0)"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)" transform="translate(1.27, 0)"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)" transform="translate(2.54, 0)"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)" transform="translate(3.81, 0)"/>
       <rect width="5.08" height="4" class="area"/>
     </g>
     <g data-pin="P13" transform="translate(27.94, 0)">
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)"/>
       <rect width="1.27" height="4" class="area"/>
     </g>
     <g data-pin="P14" transform="translate(29.21, 0)">
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)"/>
       <rect width="1.27" height="4" class="area"/>
     </g>
     <g data-pin="P15" transform="translate(30.48, 0)">
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)"/>
       <rect width="1.27" height="4" class="area"/>
     </g>
     <g data-pin="P16" transform="translate(31.75, 0)">
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)"/>
       <rect width="1.27" height="4" class="area"/>
     </g>
     <g data-pin="VDD#1" data-title="VDD" transform="translate(33.02, 0)">
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)"/>
       <rect width="1.27" height="4" class="area"/>
     </g>
     <g data-pin="VDD#2" data-title="VDD (x4)" transform="translate(34.29, 0)">
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37"/>
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37" transform="translate(1.27, 0)"/>
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37" transform="translate(2.54, 0)"/>
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37" transform="translate(3.81, 0)"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)" transform="translate(1.27, 0)"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)" transform="translate(2.54, 0)"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)" transform="translate(3.81, 0)"/>
       <rect width="5.08" height="4" class="area"/>
     </g>
     <g data-pin="VDD#3" data-title="VDD" transform="translate(39.37, 0)">
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)"/>
       <rect width="1.27" height="4" class="area"/>
     </g>
     <g data-pin="P19" transform="translate(40.64, 0)">
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)"/>
       <rect width="1.27" height="4" class="area"/>
     </g>
     <g data-pin="P20" transform="translate(41.91, 0)">
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)"/>
       <rect width="1.27" height="4" class="area"/>
     </g>
     <g data-pin="GND#1" data-title="GND" transform="translate(43.18, 0)">
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)"/>
       <rect width="1.27" height="4" class="area"/>
     </g>
     <g data-pin="GND#2" data-title="GND (x4)" transform="translate(44.45, 0)">
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37"/>
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37" transform="translate(1.27, 0)"/>
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37" transform="translate(2.54, 0)"/>
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37" transform="translate(3.81, 0)"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)" transform="translate(1.27, 0)"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)" transform="translate(2.54, 0)"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)" transform="translate(3.81, 0)"/>
       <rect width="5.08" height="4" class="area"/>
     </g>
     <g data-pin="GND#3" data-title="GND" transform="translate(49.53, 0)">
-      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="#d4af37"/>
+      <path d="M 0.13 0 H 1.13 V 3.5 A 0.5 0.5 0 0 1 0.13 3.5 Z" fill="url(#reel-gold)"/>
       <rect width="1.27" height="4" class="area"/>
     </g>
   </g>

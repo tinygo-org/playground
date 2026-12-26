@@ -1,162 +1,376 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- note: setting the viewBox at the bounding box of the PCB, for easier copy-pasting between boards -->
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="-6.2 0 74.8 53.3" width="74.8mm" height="53.3mm">
+  <!-- shared materials and small components -->
+  <defs>
+    <linearGradient id="uno-pcb" x2="1" y2="1"><stop stop-color="#0f9aa5"/><stop offset="1" stop-color="#006a78"/></linearGradient>
+    <linearGradient id="uno-metal" x2="0" y2="1"><stop stop-color="#8f959a"/><stop offset=".12" stop-color="#f5f6f7"/><stop offset=".5" stop-color="#c3c7ca"/><stop offset=".88" stop-color="#dfe1e3"/><stop offset="1" stop-color="#7b8085"/></linearGradient>
+    <linearGradient id="uno-shield" x2="1" y2="1"><stop stop-color="#eceeef"/><stop offset=".5" stop-color="#bfc3c6"/><stop offset="1" stop-color="#d9dbdd"/></linearGradient>
+    <linearGradient id="uno-gold" x2="1" y2="1"><stop stop-color="#f7e09a"/><stop offset=".5" stop-color="#d9b04a"/><stop offset="1" stop-color="#a87a24"/></linearGradient>
+    <linearGradient id="uno-tin" x2="1" y2="1"><stop stop-color="#f2f2ef"/><stop offset="1" stop-color="#97978f"/></linearGradient>
+    <linearGradient id="uno-chip" x2="1" y2="1"><stop stop-color="#45484b"/><stop offset=".35" stop-color="#2a2c2e"/><stop offset="1" stop-color="#17181a"/></linearGradient>
+    <radialGradient id="uno-lens" cx=".4" cy=".35"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#d3c99c"/></radialGradient>
+    <g id="uno-r"><rect x="-.8" y="-.4" width="1.6" height=".8" fill="url(#uno-tin)"/><rect x="-.5" y="-.4" width="1" height=".8" fill="#1d1e20"/><rect x="-.5" y="-.4" width="1" height=".2" fill="#4c4f52"/></g>
+    <g id="uno-c"><rect x="-.8" y="-.4" width="1.6" height=".8" fill="url(#uno-tin)"/><rect x="-.5" y="-.4" width="1" height=".8" fill="#a98457"/><rect x="-.5" y="-.4" width="1" height=".2" fill="#cfae84"/></g>
+  </defs>
   <!-- PCB -->
-  <path d="M 0,0 H 66.06 V 13 L 68.6,15.54 V 48.22 L 66.06,50.76 V 53.3 H 0 Z"
-    fill="#10A2A1"/>
+  <path fill-rule="evenodd" stroke="#0004" stroke-width=".2" d="
+    M 0,0 H 66.06 V 13 L 68.6,15.54 V 48.22 L 66.06,50.76 V 53.3 H 0 Z
+    M 13.97 1.04 a 1.5 1.5 0 1 0 .001 0 Z
+    M 15.24 49.3 a 1.5 1.5 0 1 0 .001 0 Z
+    M 66.04 16.28 a 1.5 1.5 0 1 0 .001 0 Z
+    M 66.04 44.22 a 1.5 1.5 0 1 0 .001 0 Z"
+    fill="url(#uno-pcb)"/>
+  <!-- a few copper traces under the solder mask -->
+  <path d="M 24,17 H 30 L 33,20 V 33 L 35,35 M 24,18.2 H 29 L 32,21.2 V 34 L 33,35 M 47,5 V 12 L 44,15 V 30 L 47,33 V 36 M 49.5,5 V 13 L 46,16.5 V 29 L 49.5,32.5 V 36 M 52,5 V 14 L 48,18 V 28 L 52,32 V 36 M 50.8,48 V 45 M 53.4,48 V 45 M 56,48 V 45 M 58.5,48 V 45 M 13,32 H 24 L 28,36" fill="none" stroke="#5fd0d6" stroke-width="0.3" stroke-linejoin="round" opacity=".55"/>
   <!-- USB port -->
-  <rect x="-6.2" y="9.6" width="16" height="12" fill="#ccc"/>
+  <g transform="translate(-6.2, 9.6)">
+    <rect width="16" height="12" rx=".4" fill="url(#uno-metal)" stroke="#6c7175" stroke-width=".15"/>
+    <path d="M .8,.2 V 11.8 M 13.6,.2 V 11.8" stroke="#83888c" stroke-width=".2"/>
+    <path d="M 5,2.6 h 4.6 v 1.1 h -4.6 Z M 5,8.3 h 4.6 v 1.1 h -4.6 Z" fill="#54585c"/>
+    <path d="M 2,6 H 13" stroke="#92979b" stroke-width=".2"/>
+  </g>
   <!-- Vin port -->
-  <rect x="-2" y="40.9" width="14" height="8.6" fill="#333"/>
+  <g transform="translate(-2, 40.9)">
+    <rect width="14" height="8.6" rx=".4" fill="url(#uno-chip)" stroke="#0a0a0a" stroke-width=".15"/>
+    <rect width="3.4" height="8.6" rx=".4" fill="#2f3134" stroke="#0a0a0a" stroke-width=".15"/>
+    <rect x="3.4" y=".9" width="10" height="1.7" rx=".8" fill="#fff" opacity=".14"/>
+    <rect x="3.4" y="6.6" width="10" height="1.4" fill="#000" opacity=".3"/>
+  </g>
+  <!-- reset button -->
+  <g transform="translate(3.2, 2)">
+    <path d="M -.5,1.4 H 6.1 M -.5,4.2 H 6.1" stroke="#d5d5cf" stroke-width=".5"/>
+    <rect width="5.6" height="5.6" rx=".3" fill="url(#uno-metal)" stroke="#6c7175" stroke-width=".12"/>
+    <circle cx="2.8" cy="2.8" r="1.68" fill="#c4302b" stroke="#555" stroke-width=".12"/>
+  </g>
+  <!-- main chip in its socket -->
+  <g transform="translate(29.6, 35.6)">
+    <path d="M .2,.2 H 35 V 9 H .2 Z" fill="#101112"/>
+    <path d="M 1.09,0 V 9.2" stroke="none"/>
+    <path d="M .6,.7 H 35 M .6,8.5 H 35" stroke="#d5d5cf" stroke-width="1.3" stroke-dasharray="1.27 1.27"/>
+    <rect x=".2" y="1.2" width="34.8" height="6.8" rx=".25" fill="url(#uno-chip)" stroke="#0a0a0a" stroke-width=".12"/>
+    <path d="M .2,3.6 A 1 1 0 0 1 .2,5.6 Z" fill="#0a0a0b"/>
+    <text x="17.6" y="4.4" font-size="1.7" text-anchor="middle" fill="#b9bdc0" font-family="sans-serif">ATMEGA328P-PU</text>
+    <text x="17.6" y="6.5" font-size="1.3" text-anchor="middle" fill="#8b9094" font-family="sans-serif">MICROCHIP</text>
+  </g>
+  <!-- USB interface chip -->
+  <g transform="translate(20.6, 18)">
+    <path d="M -2.1,-2.5 H 2.1 M -2.1,2.5 H 2.1" stroke="#d5d5cf" stroke-width=".7" stroke-dasharray="0.28 0.28"/>
+    <path d="M -2.1,-2.5 H 2.1 M -2.1,2.5 H 2.1" stroke="#d5d5cf" stroke-width=".7" stroke-dasharray="0.28 0.28" transform="rotate(90)"/>
+    <rect x="-2.5" y="-2.5" width="5" height="5" rx=".15" fill="url(#uno-chip)" stroke="#0c0c0d" stroke-width=".1"/>
+    <circle cx="-1.85" cy="-1.85" r="0.22" fill="#0b0b0c" stroke="#55585b" stroke-width=".05"/>
+    <text y="-0.31" font-size="0.95" text-anchor="middle" fill="#a9adb0" font-family="sans-serif">MEGA</text>
+    <text y="0.97" font-size="0.95" text-anchor="middle" fill="#a9adb0" font-family="sans-serif">16U2</text>
+  </g>
+  <!-- crystal -->
+  <g transform="translate(13, 23.6)">
+    <rect width="9.5" height="3.6" rx="1.08" fill="url(#uno-metal)" stroke="#73787c" stroke-width=".1"/>
+  </g>
+  <!-- electrolytic capacitor -->
+  <g transform="translate(17.4, 36.2)">
+    <path d="M -3.2,-3.2 H 2.2 L 3.2,-2.2 V 2.2 L 2.2,3.2 H -3.2 Z" fill="#1c1d1f"/>
+    <circle r="3" fill="url(#uno-shield)" stroke="#7c8185" stroke-width=".15"/>
+    <path d="M -1.7,-2.47 A 3 3 0 0 0 -1.7,2.47 Z" fill="#26282a"/>
+    <text x=".6" y=".5" font-size="1.4" text-anchor="middle" fill="#3b3f42" font-family="sans-serif">47</text>
+  </g>
+  <!-- electrolytic capacitor -->
+  <g transform="translate(17.4, 44.6)">
+    <path d="M -3.2,-3.2 H 2.2 L 3.2,-2.2 V 2.2 L 2.2,3.2 H -3.2 Z" fill="#1c1d1f"/>
+    <circle r="3" fill="url(#uno-shield)" stroke="#7c8185" stroke-width=".15"/>
+    <path d="M -1.7,-2.47 A 3 3 0 0 0 -1.7,2.47 Z" fill="#26282a"/>
+    <text x=".6" y=".5" font-size="1.4" text-anchor="middle" fill="#3b3f42" font-family="sans-serif">47</text>
+  </g>
+  <!-- voltage regulator -->
+  <g transform="translate(4.4, 29.6)">
+    <path d="M 0,1.2 H 7.4 M 0,3.4 H 7.4 M 0,5.6 H 7.4" stroke="#d5d5cf" stroke-width=".9"/>
+    <rect x="1.8" y="0" width="3.8" height="6.8" fill="url(#uno-chip)" stroke="#0a0a0a" stroke-width=".12"/>
+  </g>
+  <!-- programming header -->
+  <g transform="translate(62.2, 23.8)">
+    <rect width="5.08" height="7.62" fill="url(#uno-chip)" stroke="#0a0a0a" stroke-width=".12"/>
+    <rect x="0.92" y="0.92" width=".7" height=".7" fill="url(#uno-gold)"/>
+    <rect x="0.92" y="3.46" width=".7" height=".7" fill="url(#uno-gold)"/>
+    <rect x="0.92" y="6" width=".7" height=".7" fill="url(#uno-gold)"/>
+    <rect x="3.46" y="0.92" width=".7" height=".7" fill="url(#uno-gold)"/>
+    <rect x="3.46" y="3.46" width=".7" height=".7" fill="url(#uno-gold)"/>
+    <rect x="3.46" y="6" width=".7" height=".7" fill="url(#uno-gold)"/>
+  </g>
+  <!-- resistors and capacitors -->
+  <g>
+    <use href="#uno-c" transform="translate(25.6, 15) rotate(90)"/>
+    <use href="#uno-c" transform="translate(25.6, 18.6) rotate(90)"/>
+    <use href="#uno-c" transform="translate(14.8, 14) rotate(90)"/>
+    <use href="#uno-c" transform="translate(14.8, 17) rotate(90)"/>
+    <use href="#uno-c" transform="translate(25.4, 31.4)"/>
+    <use href="#uno-c" transform="translate(28.4, 31.4)"/>
+    <use href="#uno-c" transform="translate(58, 33)"/>
+    <use href="#uno-r" transform="translate(16.6, 11.2)"/>
+    <use href="#uno-r" transform="translate(22.4, 10)"/>
+    <use href="#uno-r" transform="translate(57, 20.4)"/>
+    <use href="#uno-r" transform="translate(60, 20.4)"/>
+    <use href="#uno-r" transform="translate(36, 33)"/>
+    <use href="#uno-r" transform="translate(39, 33)"/>
+    <use href="#uno-r" transform="translate(16, 21)"/>
+    <use href="#uno-r" transform="translate(19, 29.6)"/>
+  </g>
   <!-- female header pins -->
   <g transform="translate(44.47, 1.27)" fill="transparent">
-    <rect width="20.32" height="2.54" fill="#4d4d4d"/>
+    <rect width="20.32" height="2.54" rx=".2" fill="url(#uno-chip)" stroke="#0a0a0a" stroke-width=".15"/>
     <g data-pin="D0" transform="translate(17.78, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="D1" transform="translate(15.24, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="D2" transform="translate(12.7, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="D3" transform="translate(10.16, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="D4" transform="translate(7.62, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="D5" transform="translate(5.08, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="D6" transform="translate(2.54, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="D7" transform="translate(0, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
   </g>
   <g transform="translate(17.8, 1.27)" fill="transparent">
-    <rect width="25.4" height="2.54" fill="#4d4d4d"/>
+    <rect width="25.4" height="2.54" rx=".2" fill="url(#uno-chip)" stroke="#0a0a0a" stroke-width=".15"/>
     <g data-pin="D8" transform="translate(22.86, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="D9" transform="translate(20.32, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="D10" transform="translate(17.78, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="D11" transform="translate(15.24, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="D12" transform="translate(12.7, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="D13" transform="translate(10.16, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="GND#1" data-title="GND" transform="translate(7.62, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="AREF" transform="translate(5.08, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="A4#2" data-title="A4" transform="translate(2.54, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="A5#2" data-title="A5" transform="translate(0, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
   </g>
   <g transform="translate(27.96, 49.49)" fill="transparent">
-    <rect width="20.32" height="2.54" fill="#4d4d4d" />
+    <rect width="20.32" height="2.54" rx=".2" fill="url(#uno-chip)" stroke="#0a0a0a" stroke-width=".15"/>
     <g data-pin="NC" data-title="Not Connected" transform="translate(0, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="IOREF" transform="translate(2.54, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="RESET" transform="translate(5.08, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="3V3" data-title="3.3V" transform="translate(7.62, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="5V" transform="translate(10.16, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="GND#2" data-title="GND" transform="translate(12.70, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="GND#3" data-title="GND" transform="translate(15.24, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="VIN" transform="translate(17.78, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
   </g>
   <g transform="translate(49.55, 49.49)" fill="transparent">
-    <rect width="15.24" height="2.54" fill="#4d4d4d" />
+    <rect width="15.24" height="2.54" rx=".2" fill="url(#uno-chip)" stroke="#0a0a0a" stroke-width=".15"/>
     <g data-pin="A0" transform="translate(0, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="A1" transform="translate(2.54, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="A2" transform="translate(5.08, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="A3" transform="translate(7.62, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="A4" transform="translate(10.16, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
     <g data-pin="A5" transform="translate(12.7, 0)">
-      <rect x="0.27" y="0.27" width="2" height="2" fill="#d4af37"/>
+      <rect x="0.37" y="0.37" width="1.8" height="1.8" rx=".15" fill="#404346"/>
+      <rect x="0.67" y="0.67" width="1.2" height="1.2" fill="#050505"/>
+      <path d="M 0.87,1.07 h .8 M 0.87,1.47 h .8" stroke="#a5823a" stroke-width=".18"/>
       <rect width="2.54" height="2.54" class="area"/>
     </g>
   </g>
+  <!-- printed text -->
+  <g font-family="sans-serif" pointer-events="none">
+    <text transform="translate(63.87, 4.4) rotate(-90)" font-size="1.15" text-anchor="end" fill="#f4f4f0">D0</text>
+    <text transform="translate(61.33, 4.4) rotate(-90)" font-size="1.15" text-anchor="end" fill="#f4f4f0">D1</text>
+    <text transform="translate(58.79, 4.4) rotate(-90)" font-size="1.15" text-anchor="end" fill="#f4f4f0">D2</text>
+    <text transform="translate(56.25, 4.4) rotate(-90)" font-size="1.15" text-anchor="end" fill="#f4f4f0">D3</text>
+    <text transform="translate(53.71, 4.4) rotate(-90)" font-size="1.15" text-anchor="end" fill="#f4f4f0">D4</text>
+    <text transform="translate(51.17, 4.4) rotate(-90)" font-size="1.15" text-anchor="end" fill="#f4f4f0">D5</text>
+    <text transform="translate(48.63, 4.4) rotate(-90)" font-size="1.15" text-anchor="end" fill="#f4f4f0">D6</text>
+    <text transform="translate(46.09, 4.4) rotate(-90)" font-size="1.15" text-anchor="end" fill="#f4f4f0">D7</text>
+    <text transform="translate(42.28, 4.4) rotate(-90)" font-size="1.15" text-anchor="end" fill="#f4f4f0">D8</text>
+    <text transform="translate(39.74, 4.4) rotate(-90)" font-size="1.15" text-anchor="end" fill="#f4f4f0">D9</text>
+    <text transform="translate(37.2, 4.4) rotate(-90)" font-size="1.15" text-anchor="end" fill="#f4f4f0">D10</text>
+    <text transform="translate(34.66, 4.4) rotate(-90)" font-size="1.15" text-anchor="end" fill="#f4f4f0">D11</text>
+    <text transform="translate(32.12, 4.4) rotate(-90)" font-size="1.15" text-anchor="end" fill="#f4f4f0">D12</text>
+    <text transform="translate(29.58, 4.4) rotate(-90)" font-size="1.15" text-anchor="end" fill="#f4f4f0">D13</text>
+    <text transform="translate(27.04, 4.4) rotate(-90)" font-size="1.15" text-anchor="end" fill="#f4f4f0">GND</text>
+    <text transform="translate(24.5, 4.4) rotate(-90)" font-size="1.15" text-anchor="end" fill="#f4f4f0">AREF</text>
+    <text transform="translate(21.96, 4.4) rotate(-90)" font-size="1.15" text-anchor="end" fill="#f4f4f0">A4</text>
+    <text transform="translate(19.42, 4.4) rotate(-90)" font-size="1.15" text-anchor="end" fill="#f4f4f0">A5</text>
+    <text transform="translate(29.58, 48.9) rotate(-90)" font-size="1.15" text-anchor="start" fill="#f4f4f0">NC</text>
+    <text transform="translate(32.12, 48.9) rotate(-90)" font-size="1.15" text-anchor="start" fill="#f4f4f0">IOREF</text>
+    <text transform="translate(34.66, 48.9) rotate(-90)" font-size="1.15" text-anchor="start" fill="#f4f4f0">RST</text>
+    <text transform="translate(37.2, 48.9) rotate(-90)" font-size="1.15" text-anchor="start" fill="#f4f4f0">3.3V</text>
+    <text transform="translate(39.74, 48.9) rotate(-90)" font-size="1.15" text-anchor="start" fill="#f4f4f0">5V</text>
+    <text transform="translate(42.28, 48.9) rotate(-90)" font-size="1.15" text-anchor="start" fill="#f4f4f0">GND</text>
+    <text transform="translate(44.82, 48.9) rotate(-90)" font-size="1.15" text-anchor="start" fill="#f4f4f0">GND</text>
+    <text transform="translate(47.36, 48.9) rotate(-90)" font-size="1.15" text-anchor="start" fill="#f4f4f0">VIN</text>
+    <text transform="translate(51.17, 48.9) rotate(-90)" font-size="1.15" text-anchor="start" fill="#f4f4f0">A0</text>
+    <text transform="translate(53.71, 48.9) rotate(-90)" font-size="1.15" text-anchor="start" fill="#f4f4f0">A1</text>
+    <text transform="translate(56.25, 48.9) rotate(-90)" font-size="1.15" text-anchor="start" fill="#f4f4f0">A2</text>
+    <text transform="translate(58.79, 48.9) rotate(-90)" font-size="1.15" text-anchor="start" fill="#f4f4f0">A3</text>
+    <text transform="translate(61.33, 48.9) rotate(-90)" font-size="1.15" text-anchor="start" fill="#f4f4f0">A4</text>
+    <text transform="translate(63.87, 48.9) rotate(-90)" font-size="1.15" text-anchor="start" fill="#f4f4f0">A5</text>
+    <text transform="translate(46.5, 24.4)" font-size="6.4" text-anchor="middle" fill="#f4f4f0" font-weight="bold">UNO</text>
+    <text transform="translate(46.5, 28)" font-size="2.3" text-anchor="middle" fill="#f4f4f0" font-weight="bold" letter-spacing=".4">ARDUINO</text>
+    <text transform="translate(58.1, 17.5)" font-size="1.2" text-anchor="start" fill="#f4f4f0">ON</text>
+    <text transform="translate(17.8, 10.5)" font-size="1.2" text-anchor="end" fill="#f4f4f0">L</text>
+    <text transform="translate(6, 1.4)" font-size="1.1" text-anchor="middle" fill="#f4f4f0">RESET</text>
+    <text transform="translate(37, 14.6)" font-size="1.3" text-anchor="middle" fill="#f4f4f0">DIGITAL (PWM ~)</text>
+  </g>
   <!-- power LED -->
   <g transform="translate(55.06, 16.4)">
-    <rect width="2.0" height="1.2" fill="black"/>
+    <rect width="2.0" height="1.2" fill="#f1efe6"/>
+    <path d="M 0,0 H .35 V 1.2 H 0 Z M 1.65,0 H 2.0 V 1.2 H 1.65 Z" fill="url(#uno-tin)"/>
+    <rect x="0.4" y="0.15" width="1.2" height="0.9" rx=".15" fill="url(#uno-lens)"/>
     <rect width="2.0" height="1.2" style="fill: #0f0; filter: drop-shadow(0 0 1px #0f0) drop-shadow(0 0 1px #0f0);"/>
   </g>
   <!-- LED -->
   <g data-part="led" transform="translate(18.3, 9.4)">
-    <rect width="2.0" height="1.2" fill="black"/>
-    <rect width="2.0" height="1.2" style="fill: var(--color, black); filter: drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow));"/>
+    <rect width="2.0" height="1.2" fill="#f1efe6"/>
+    <path d="M 0,0 H .35 V 1.2 H 0 Z M 1.65,0 H 2.0 V 1.2 H 1.65 Z" fill="url(#uno-tin)"/>
+    <rect x="0.4" y="0.15" width="1.2" height="0.9" rx=".15" fill="url(#uno-lens)"/>
+    <rect width="2.0" height="1.2" style="fill: var(--shadow, transparent); filter: drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow));"/>
   </g>
 </svg>

@@ -1,25 +1,31 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!-- 6mm by 6mm push button, like on the BBC micro:bit -->
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="-2 -2 10 10" width="10mm" height="10mm">
+  <!-- shared materials and small components -->
+  <defs>
+    <linearGradient id="button-shield" x2="1" y2="1"><stop stop-color="#eceeef"/><stop offset=".5" stop-color="#bfc3c6"/><stop offset="1" stop-color="#d9dbdd"/></linearGradient>
+    <linearGradient id="button-chip" x2="1" y2="1"><stop stop-color="#45484b"/><stop offset=".35" stop-color="#2a2c2e"/><stop offset="1" stop-color="#17181a"/></linearGradient>
+  </defs>
   <!-- pins -->
   <g data-pin="A" transform="translate(-2, 0)">
-    <line x1="0" y1="3" x2="2" y2="3" stroke="#c3b9af"/>
+    <line x1="0" y1="3" x2="2" y2="3" stroke="#c9c8c1"/>
     <rect class="area" width="2" height="6" fill="transparent"/>
   </g>
   <g data-pin="B" transform="translate(6, 0)">
-    <line x1="0" y1="3" x2="2" y2="3" stroke="#c3b9af"/>
+    <line x1="0" y1="3" x2="2" y2="3" stroke="#c9c8c1"/>
     <rect class="area" width="2" height="6" fill="transparent"/>
   </g>
 
   <!-- The button itself -->
   <g data-clickarea="">
     <rect width="6" height="6" rx="0.5" stroke="#777" stroke-width="0.7" style="opacity: var(--hover, 0)"/>
-    <rect width="6" height="6" rx="0.5" fill="#999"/>
-    <circle cx="1" cy="1" r="0.6" fill="#855528"/>
-    <circle cx="1" cy="5" r="0.6" fill="#855528"/>
-    <circle cx="5" cy="1" r="0.6" fill="#855528"/>
-    <circle cx="5" cy="5" r="0.6" fill="#855528"/>
-    <circle cx="3" cy="3" r="1.75" fill="black"/>
+    <rect width="6" height="6" rx="0.5" stroke="#6c7175" stroke-width=".12" fill="url(#button-shield)"/>
+    <circle cx="1" cy="1" r="0.6" fill="#8b8f92" stroke="#5d6164" stroke-width=".1"/>
+    <circle cx="1" cy="5" r="0.6" fill="#8b8f92" stroke="#5d6164" stroke-width=".1"/>
+    <circle cx="5" cy="1" r="0.6" fill="#8b8f92" stroke="#5d6164" stroke-width=".1"/>
+    <circle cx="5" cy="5" r="0.6" fill="#8b8f92" stroke="#5d6164" stroke-width=".1"/>
+    <circle cx="3" cy="3" r="1.75" fill="url(#button-chip)" stroke="#08090a" stroke-width=".15"/>
+    <path d="M 1.8 2.6 A 1.3 1.3 0 0 1 3.2 1.7" fill="none" stroke="#fff" stroke-width=".2" stroke-linecap="round" opacity=".4"/>
     <circle cx="3" cy="3" r="1.80" fill="#666" style="opacity: var(--pressed, 0)"/>
   </g>
 </svg>

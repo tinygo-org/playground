@@ -7,8 +7,17 @@ https://learn.adafruit.com/adafruit-lis3dh-triple-axis-accelerometer-breakout/do
 -->
 
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 25.40 17.78" width="25.40mm" height="17.78mm">
+  <!-- shared materials and small components -->
+  <defs>
+    <linearGradient id="lis3dh-pcb" x2="1" y2="1"><stop stop-color="#36383a"/><stop offset="1" stop-color="#101112"/></linearGradient>
+    <linearGradient id="lis3dh-gold" x2="1" y2="1"><stop stop-color="#f7e09a"/><stop offset=".5" stop-color="#d9b04a"/><stop offset="1" stop-color="#a87a24"/></linearGradient>
+    <linearGradient id="lis3dh-tin" x2="1" y2="1"><stop stop-color="#f2f2ef"/><stop offset="1" stop-color="#97978f"/></linearGradient>
+    <linearGradient id="lis3dh-chip" x2="1" y2="1"><stop stop-color="#45484b"/><stop offset=".35" stop-color="#2a2c2e"/><stop offset="1" stop-color="#17181a"/></linearGradient>
+    <g id="lis3dh-r"><rect x="-.8" y="-.4" width="1.6" height=".8" fill="url(#lis3dh-tin)"/><rect x="-.5" y="-.4" width="1" height=".8" fill="#1d1e20"/><rect x="-.5" y="-.4" width="1" height=".2" fill="#4c4f52"/></g>
+    <g id="lis3dh-c"><rect x="-.8" y="-.4" width="1.6" height=".8" fill="url(#lis3dh-tin)"/><rect x="-.5" y="-.4" width="1" height=".8" fill="#a98457"/><rect x="-.5" y="-.4" width="1" height=".2" fill="#cfae84"/></g>
+  </defs>
   <!-- rounded PCB with 4 holes -->
-  <path fill="#1c1c1c" d="
+  <path fill="url(#lis3dh-pcb)" d="
     M 2.54 0 H 22.86 a 2.54 2.54 0 0 1  2.54  2.54
              V 15.24 a 2.54 2.54 0 0 1 -2.54  2.54
              H  2.54 a 2.54 2.54 0 0 1 -2.54 -2.54
@@ -19,71 +28,112 @@ https://learn.adafruit.com/adafruit-lis3dh-triple-axis-accelerometer-breakout/do
     M  2.54  1.34 a 1.20 1.20 0 1 0 0.001 0 Z
     "/>
 
+  <!-- plated rings around the holes -->
+  <g fill="none" stroke="url(#lis3dh-gold)" stroke-width=".7">
+    <circle cx="2.54" cy="2.54" r="1.55"/>
+    <circle cx="2.54" cy="15.24" r="1.55"/>
+    <circle cx="22.86" cy="2.54" r="1.55"/>
+    <circle cx="22.86" cy="15.24" r="1.55"/>
+  </g>
+  <!-- a few copper traces under the solder mask -->
+  <path d="M 6.4,4 V 6 L 9,8 H 10.8 M 9,4 V 5.5 L 11,7.6 M 14,4 V 7 M 16.6,4 V 6 L 14.8,8 M 6.4,12.4 V 11.5 L 9,9.6 H 10.8 M 14,12.4 V 11 M 16.6,12.4 V 11.5 L 14.8,9.6" fill="none" stroke="#6b6e71" stroke-width="0.18" stroke-linejoin="round" opacity=".55"/>
+  <!-- voltage regulator -->
+  <g transform="translate(6, 8.9)">
+    <path d="M -0.9,-0.8 H 0.9 M -0.9,0.8 H 0.9" stroke="#d5d5cf" stroke-width=".7" stroke-dasharray="0.33 0.33"/>
+    <path d="M -0.4,-1.3 H 0.4 M -0.4,1.3 H 0.4" stroke="#d5d5cf" stroke-width=".7" stroke-dasharray="0.33 0.33" transform="rotate(90)"/>
+    <rect x="-1.3" y="-0.8" width="2.6" height="1.6" rx=".15" fill="url(#lis3dh-chip)" stroke="#0c0c0d" stroke-width=".1"/>
+    <circle cx="-0.96" cy="-0.46" r="0.12" fill="#0b0b0c" stroke="#55585b" stroke-width=".05"/>
+  </g>
+  <!-- resistors and capacitors -->
+  <g>
+    <use href="#lis3dh-c" transform="translate(3, 8.9) rotate(90)"/>
+    <use href="#lis3dh-c" transform="translate(9, 8.9) rotate(90)"/>
+    <use href="#lis3dh-c" transform="translate(16.4, 7.4) rotate(90)"/>
+    <use href="#lis3dh-r" transform="translate(16.4, 10.4) rotate(90)"/>
+    <use href="#lis3dh-r" transform="translate(18, 8.9) rotate(90)"/>
+  </g>
+  <!-- printed text -->
+  <g font-family="sans-serif" pointer-events="none">
+    <text transform="translate(21.6, 8.6)" font-size="1.35" text-anchor="middle" fill="#f4f4f0" font-weight="bold">LIS3DH</text>
+    <text transform="translate(21.6, 10.2)" font-size="1.1" text-anchor="middle" fill="#f4f4f0">3-axis</text>
+  </g>
   <!-- pins -->
   <g transform="translate(5.08, 1.27)" fill="transparent">
     <g data-pin="I2" transform="translate(0, 0)">
-      <circle cx="1.27" cy="1.27" r="1" fill="#c2b9af"/>
+      <circle cx="1.27" cy="1.27" r="1" fill="url(#lis3dh-gold)"/>
+      <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
       <rect width="2.54" height="2.54" class="area"/>
-      <text x="1.27" y="0.0" font-size="1.5" text-anchor="middle" fill="white" font-family="monospace">I2</text>
+      <text x="1.27" y="0.0" font-size="1.3" text-anchor="middle" fill="#f4f4f0" font-family="sans-serif">I2</text>
     </g>
     <g data-pin="A3" transform="translate(2.54, 0)">
-      <circle cx="1.27" cy="1.27" r="1" fill="#c2b9af"/>
+      <circle cx="1.27" cy="1.27" r="1" fill="url(#lis3dh-gold)"/>
+      <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
       <rect width="2.54" height="2.54" class="area"/>
-      <text x="1.27" y="0.0" font-size="1.5" text-anchor="middle" fill="white" font-family="monospace">A3</text>
+      <text x="1.27" y="0.0" font-size="1.3" text-anchor="middle" fill="#f4f4f0" font-family="sans-serif">A3</text>
     </g>
     <g data-pin="A2" transform="translate(5.08, 0)">
-      <circle cx="1.27" cy="1.27" r="1" fill="#c2b9af"/>
+      <circle cx="1.27" cy="1.27" r="1" fill="url(#lis3dh-gold)"/>
+      <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
       <rect width="2.54" height="2.54" class="area"/>
-      <text x="1.27" y="0.0" font-size="1.5" text-anchor="middle" fill="white" font-family="monospace">A2</text>
+      <text x="1.27" y="0.0" font-size="1.3" text-anchor="middle" fill="#f4f4f0" font-family="sans-serif">A2</text>
     </g>
     <g data-pin="A1" transform="translate(7.62, 0)">
-      <circle cx="1.27" cy="1.27" r="1" fill="#c2b9af"/>
+      <circle cx="1.27" cy="1.27" r="1" fill="url(#lis3dh-gold)"/>
+      <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
       <rect width="2.54" height="2.54" class="area"/>
-      <text x="1.27" y="0.0" font-size="1.5" text-anchor="middle" fill="white" font-family="monospace">A1</text>
+      <text x="1.27" y="0.0" font-size="1.3" text-anchor="middle" fill="#f4f4f0" font-family="sans-serif">A1</text>
     </g>
     <g data-pin="SDO" transform="translate(10.16, 0)">
-      <circle cx="1.27" cy="1.27" r="1" fill="#c2b9af"/>
+      <circle cx="1.27" cy="1.27" r="1" fill="url(#lis3dh-gold)"/>
+      <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
       <rect width="2.54" height="2.54" class="area"/>
-      <text x="1.27" y="0.0" font-size="1.5" text-anchor="middle" fill="white" font-family="monospace">SDO</text>
+      <text x="1.27" y="0.0" font-size="1.3" text-anchor="middle" fill="#f4f4f0" font-family="sans-serif">SDO</text>
     </g>
     <g data-pin="CS" transform="translate(12.70, 0)">
-      <circle cx="1.27" cy="1.27" r="1" fill="#c2b9af"/>
+      <circle cx="1.27" cy="1.27" r="1" fill="url(#lis3dh-gold)"/>
+      <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
       <rect width="2.54" height="2.54" class="area"/>
-      <text x="1.27" y="0.0" font-size="1.5" text-anchor="middle" fill="white" font-family="monospace">CS</text>
+      <text x="1.27" y="0.0" font-size="1.3" text-anchor="middle" fill="#f4f4f0" font-family="sans-serif">CS</text>
     </g>
   </g>
 
   <!-- more pins -->
   <g transform="translate(5.08, 13.97)" fill="transparent">
     <g data-pin="VIN" transform="translate(0, 0)">
-      <circle cx="1.27" cy="1.27" r="1" fill="#c2b9af"/>
+      <circle cx="1.27" cy="1.27" r="1" fill="url(#lis3dh-gold)"/>
+      <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
       <rect width="2.54" height="2.54" class="area"/>
-      <text x="1.27" y="3.4" font-size="1.5" text-anchor="middle" fill="white" font-family="monospace">VIN</text>
+      <text x="1.27" y="3.4" font-size="1.3" text-anchor="middle" fill="#f4f4f0" font-family="sans-serif">VIN</text>
     </g>
     <g data-pin="3V" transform="translate(2.54, 0)">
-      <circle cx="1.27" cy="1.27" r="1" fill="#c2b9af"/>
+      <circle cx="1.27" cy="1.27" r="1" fill="url(#lis3dh-gold)"/>
+      <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
       <rect width="2.54" height="2.54" class="area"/>
-      <text x="1.27" y="0.0" font-size="1.5" text-anchor="middle" fill="white" font-family="monospace">3Vo</text>
+      <text x="1.27" y="0.0" font-size="1.3" text-anchor="middle" fill="#f4f4f0" font-family="sans-serif">3Vo</text>
     </g>
     <g data-pin="GND" transform="translate(5.08, 0)">
-      <circle cx="1.27" cy="1.27" r="1" fill="#c2b9af"/>
+      <circle cx="1.27" cy="1.27" r="1" fill="url(#lis3dh-gold)"/>
+      <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
       <rect width="2.54" height="2.54" class="area"/>
-      <text x="1.27" y="3.4" font-size="1.5" text-anchor="middle" fill="white" font-family="monospace">GND</text>
+      <text x="1.27" y="3.4" font-size="1.3" text-anchor="middle" fill="#f4f4f0" font-family="sans-serif">GND</text>
     </g>
     <g data-pin="SCL" transform="translate(7.62, 0)">
-      <circle cx="1.27" cy="1.27" r="1" fill="#c2b9af"/>
+      <circle cx="1.27" cy="1.27" r="1" fill="url(#lis3dh-gold)"/>
+      <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
       <rect width="2.54" height="2.54" class="area"/>
-      <text x="1.27" y="0.0" font-size="1.5" text-anchor="middle" fill="white" font-family="monospace">SCL</text>
+      <text x="1.27" y="0.0" font-size="1.3" text-anchor="middle" fill="#f4f4f0" font-family="sans-serif">SCL</text>
     </g>
     <g data-pin="SDA" transform="translate(10.16, 0)">
-      <circle cx="1.27" cy="1.27" r="1" fill="#c2b9af"/>
+      <circle cx="1.27" cy="1.27" r="1" fill="url(#lis3dh-gold)"/>
+      <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
       <rect width="2.54" height="2.54" class="area"/>
-      <text x="1.27" y="3.4" font-size="1.5" text-anchor="middle" fill="white" font-family="monospace">SDA</text>
+      <text x="1.27" y="3.4" font-size="1.3" text-anchor="middle" fill="#f4f4f0" font-family="sans-serif">SDA</text>
     </g>
     <g data-pin="INT" transform="translate(12.70, 0)">
-      <circle cx="1.27" cy="1.27" r="1" fill="#c2b9af"/>
+      <circle cx="1.27" cy="1.27" r="1" fill="url(#lis3dh-gold)"/>
+      <circle cx="1.27" cy="1.27" r=".5" fill="#15120a"/>
       <rect width="2.54" height="2.54" class="area"/>
-      <text x="1.27" y="3.4" font-size="1.5" text-anchor="middle" fill="white" font-family="monospace">INT</text>
+      <text x="1.27" y="3.4" font-size="1.3" text-anchor="middle" fill="#f4f4f0" font-family="sans-serif">INT</text>
     </g>
   </g>
 
@@ -92,30 +142,30 @@ https://learn.adafruit.com/adafruit-lis3dh-triple-axis-accelerometer-breakout/do
   -->
   <g transform="translate(12.7, 8.89) rotate(180)">
     <g transform="translate(-0.675, -1.90)">
-      <rect width="0.35" height="0.8" x="0.0" class="area" fill="#c2b9af"/>
-      <rect width="0.35" height="0.8" x="0.5" class="area" fill="#c2b9af"/>
-      <rect width="0.35" height="0.8" x="1.0" class="area" fill="#c2b9af"/>
+      <rect width="0.35" height="0.8" x="0.0" class="area" fill="#d5d5cf"/>
+      <rect width="0.35" height="0.8" x="0.5" class="area" fill="#d5d5cf"/>
+      <rect width="0.35" height="0.8" x="1.0" class="area" fill="#d5d5cf"/>
     </g>
     <g transform="translate(-0.675, 1.10)">
-      <rect width="0.35" height="0.8" x="0.0" class="area" fill="#c2b9af"/>
-      <rect width="0.35" height="0.8" x="0.5" class="area" fill="#c2b9af"/>
-      <rect width="0.35" height="0.8" x="1.0" class="area" fill="#c2b9af"/>
+      <rect width="0.35" height="0.8" x="0.0" class="area" fill="#d5d5cf"/>
+      <rect width="0.35" height="0.8" x="0.5" class="area" fill="#d5d5cf"/>
+      <rect width="0.35" height="0.8" x="1.0" class="area" fill="#d5d5cf"/>
     </g>
     <g transform="translate(-1.90, -1.175)">
-      <rect width="0.80" height="0.35" y="0.0" class="area" fill="#c2b9af"/>
-      <rect width="0.80" height="0.35" y="0.5" class="area" fill="#c2b9af"/>
-      <rect width="0.80" height="0.35" y="1.0" class="area" fill="#c2b9af"/>
-      <rect width="0.80" height="0.35" y="1.5" class="area" fill="#c2b9af"/>
-      <rect width="0.80" height="0.35" y="2.0" class="area" fill="#c2b9af"/>
+      <rect width="0.80" height="0.35" y="0.0" class="area" fill="#d5d5cf"/>
+      <rect width="0.80" height="0.35" y="0.5" class="area" fill="#d5d5cf"/>
+      <rect width="0.80" height="0.35" y="1.0" class="area" fill="#d5d5cf"/>
+      <rect width="0.80" height="0.35" y="1.5" class="area" fill="#d5d5cf"/>
+      <rect width="0.80" height="0.35" y="2.0" class="area" fill="#d5d5cf"/>
     </g>
     <g transform="translate(1.10, -1.175)">
-      <rect width="0.80" height="0.35" y="0.0" class="area" fill="#c2b9af"/>
-      <rect width="0.80" height="0.35" y="0.5" class="area" fill="#c2b9af"/>
-      <rect width="0.80" height="0.35" y="1.0" class="area" fill="#c2b9af"/>
-      <rect width="0.80" height="0.35" y="1.5" class="area" fill="#c2b9af"/>
-      <rect width="0.80" height="0.35" y="2.0" class="area" fill="#c2b9af"/>
+      <rect width="0.80" height="0.35" y="0.0" class="area" fill="#d5d5cf"/>
+      <rect width="0.80" height="0.35" y="0.5" class="area" fill="#d5d5cf"/>
+      <rect width="0.80" height="0.35" y="1.0" class="area" fill="#d5d5cf"/>
+      <rect width="0.80" height="0.35" y="1.5" class="area" fill="#d5d5cf"/>
+      <rect width="0.80" height="0.35" y="2.0" class="area" fill="#d5d5cf"/>
     </g>
-    <rect width="3" height="3" fill="#333" x="-1.5" y="-1.5"/>
-    <text x="1.4" y="0" font-size="1.1" text-anchor="end" dominant-baseline="middle" fill="white" font-family="monospace">C3H</text>
+    <rect width="3" height="3" rx=".1" stroke="#0a0a0a" stroke-width=".08" fill="url(#lis3dh-chip)" x="-1.5" y="-1.5"/>
+    <text x="1.4" y="0" font-size="1.1" text-anchor="end" dominant-baseline="middle" fill="#b9bdc0" font-family="monospace">C3H</text>
   </g>
 </svg>
