@@ -122,6 +122,7 @@ class Schematic {
     this.needsContinuousUpdates = new Set();
     this.powerUpdate = null;
     this.powerTabVisible = powerTabVisible;
+    this.time = 0; // when the program last changed a pin, in milliseconds
     // Don't send an update before the UI has requested an update. The UI will
     // request an update on load. The way this is implemented is by setting
     // hasUpdate to true at the beginning.
@@ -236,7 +237,7 @@ class Schematic {
     // Notify the changed state, if the pin changed state.
     for (let net of updatedNets) {
       for (let pin of net.pins) {
-        if (net.state !== oldPinStates[pin.id]) {
+        if (net.state !== oldPinStates[pin.id] || net.state === 'pwm') {
           pin.notifyPart();
         }
       }
@@ -431,17 +432,17 @@ class SPIBus {
         r = value;
       }
     }
-    if (typeof value !== 'number') {
-      if (this.sdi.net.isLow()) {
+    if (typeof r !== 'number') {
+      if (this.sdi?.net.isLow()) {
         r = 0x00;
-      } else if (this.sdi.net.isHigh()) {
+      } else if (this.sdi?.net.isHigh()) {
         r = 0xff;
       } else {
         // All connected devices (if any) are floating, so return a random
         // value to simulate the real world somewhat.
-        // Note that Math.rand() will never return 1, so the value below will
+        // Note that Math.random() will never return 1, so the value below will
         // always be in the 0..255 range.
-        r = Math.floor(Math.rand() * 256);
+        r = Math.floor(Math.random() * 256);
       }
     }
     return r;
@@ -498,11 +499,18 @@ class I2CBus {
 // A PWM instance simulates a single PWM/timer peripheral as commonly exists on
 // microcontrollers.
 class PWMInstance {
+  constructor() {
+    this.channels = new Map();
+  }
+
+  // Set the frequency and top value. This doesn't affect which pins are used.
   configure(instance, frequency, top) {
     this.instance = instance;
     this.frequency = frequency;
     this.top = top;
-    this.channels = new Map();
+    for (let ch of this.channels.values()) {
+      this.#updatePins(ch);
+    }
   }
 
   // Configure a channel to use the given pin.
