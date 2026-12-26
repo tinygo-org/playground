@@ -51,6 +51,14 @@ function updatePageList() {
 }
 
 async function createCharts() {
+    // Use the page theme for the charts.
+    let styles = getComputedStyle(document.documentElement);
+    let themeColor = name => styles.getPropertyValue(name).trim();
+    let initialColor = themeColor('--pg-accent');
+    let modifiedColor = themeColor('--pg-chart-secondary');
+    Chart.defaults.color = themeColor('--pg-muted');
+    Chart.defaults.borderColor = themeColor('--pg-border');
+
     // Create the date labels at the bottom of the time graph.
     let dayLabels = [];
     for (let d=currentDay-numDays; d<currentDay; d++) {
@@ -68,11 +76,15 @@ async function createCharts() {
             datasets: [
                 {
                     label: 'initial',
+                    borderColor: initialColor,
+                    backgroundColor: initialColor + '99',
                     data: [],
                     fill: true,
                 },
                 {
                     label: 'modified',
+                    borderColor: modifiedColor,
+                    backgroundColor: modifiedColor + '99',
                     data: [],
                     fill: true,
                 },
@@ -109,12 +121,16 @@ async function createCharts() {
             datasets: [
                 {
                     label: 'initial',
+                    borderColor: initialColor,
+                    backgroundColor: initialColor + '99',
                     data: {},
                     fill: true,
                     parsing: true,
                 },
                 {
                     label: 'modified',
+                    borderColor: modifiedColor,
+                    backgroundColor: modifiedColor + '99',
                     data: {},
                     fill: true,
                     parsing: true,
