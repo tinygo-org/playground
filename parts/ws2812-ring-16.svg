@@ -4,84 +4,118 @@ Dimensions: https://learn.adafruit.com/adafruit-neopixel-uberguide/downloads#neo
 -->
 <svg xmlns="http://www.w3.org/2000/svg" version="1.1" viewBox="0 0 44.5 44.5" width="44.5mm" height="44.5mm">
 
+  <!-- shared materials and small components -->
+  <defs>
+    <linearGradient id="ring16-pcb" x2="1" y2="1"><stop stop-color="#3b3d40"/><stop offset="1" stop-color="#0e0f10"/></linearGradient>
+    <linearGradient id="ring16-gold" x2="1" y2="1"><stop stop-color="#f7e09a"/><stop offset=".5" stop-color="#d9b04a"/><stop offset="1" stop-color="#a87a24"/></linearGradient>
+    <linearGradient id="ring16-tin" x2="1" y2="1"><stop stop-color="#f2f2ef"/><stop offset="1" stop-color="#97978f"/></linearGradient>
+    <g id="ring16-c"><rect x="-.8" y="-.4" width="1.6" height=".8" fill="url(#ring16-tin)"/><rect x="-.5" y="-.4" width="1" height=".8" fill="#a98457"/><rect x="-.5" y="-.4" width="1" height=".2" fill="#cfae84"/></g>
+    <!-- unlit WS2812 LED -->
+    <g id="ring16-ws">
+      <path d="M -2.75,-1.6 H 2.75 M -2.75,1.6 H 2.75" stroke="#d9d9d3" stroke-width="0.9"/>
+      <path d="M -2.5,-2.5 H 2.5 V 1.85 L 1.85,2.5 H -2.5 Z" fill="#f6f6f2" stroke="#bdbdb6" stroke-width=".12"/>
+      <circle r="2" fill="#d8d4c0" stroke="#aaa694" stroke-width=".12"/>
+      <rect x="-0.4" y="-1.1" width="1.3" height="1" fill="#54565a"/>
+      <path d="M -1.2,0.6 H 1 M -1,-0.6 L -0.4,-0.6" stroke="#b08d3c" stroke-width=".14"/>
+    </g>
+  </defs>
   <g transform="translate(22.25, 22.25)">
     <!-- PCB -->
-    <circle r="19.05" stroke="black" fill="transparent" stroke-width="6.4"/>
+    <circle r="19.05" stroke="url(#ring16-pcb)" fill="none" stroke-width="6.4"/>
+    <circle r="22.13" fill="none" stroke="#fff" stroke-width=".15" opacity=".2"/>
+    <circle r="15.97" fill="none" stroke="#000" stroke-width=".2" opacity=".6"/>
 
+    <!-- capacitors between the LEDs -->
+    <g>
+      <use href="#ring16-c" transform="rotate(33.75) translate(0, -19.05) rotate(90)"/>
+      <use href="#ring16-c" transform="rotate(56.25) translate(0, -19.05) rotate(90)"/>
+      <use href="#ring16-c" transform="rotate(78.75) translate(0, -19.05) rotate(90)"/>
+      <use href="#ring16-c" transform="rotate(101.25) translate(0, -19.05) rotate(90)"/>
+      <use href="#ring16-c" transform="rotate(123.75) translate(0, -19.05) rotate(90)"/>
+      <use href="#ring16-c" transform="rotate(146.25) translate(0, -19.05) rotate(90)"/>
+      <use href="#ring16-c" transform="rotate(168.75) translate(0, -19.05) rotate(90)"/>
+      <use href="#ring16-c" transform="rotate(191.25) translate(0, -19.05) rotate(90)"/>
+      <use href="#ring16-c" transform="rotate(213.75) translate(0, -19.05) rotate(90)"/>
+      <use href="#ring16-c" transform="rotate(236.25) translate(0, -19.05) rotate(90)"/>
+      <use href="#ring16-c" transform="rotate(258.75) translate(0, -19.05) rotate(90)"/>
+      <use href="#ring16-c" transform="rotate(281.25) translate(0, -19.05) rotate(90)"/>
+    </g>
     <!-- WS2812 LEDs -->
     <g transform="rotate(0) translate(0, -19.05)">
-        <rect x="-2.5" y="-2.5" width="5" height="5" fill="white"/>
-        <circle data-type="rgbled" r="2" fill="var(--color)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
+        <use href="#ring16-ws"/>
+        <circle data-type="rgbled" r="2" fill="var(--shadow, transparent)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
     </g>
     <g transform="rotate(22.5) translate(0, -19.05)">
-        <rect x="-2.5" y="-2.5" width="5" height="5" fill="white"/>
-        <circle data-type="rgbled" r="2" fill="var(--color)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
+        <use href="#ring16-ws"/>
+        <circle data-type="rgbled" r="2" fill="var(--shadow, transparent)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
     </g>
     <g transform="rotate(45) translate(0, -19.05)">
-        <rect x="-2.5" y="-2.5" width="5" height="5" fill="white"/>
-        <circle data-type="rgbled" r="2" fill="var(--color)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
+        <use href="#ring16-ws"/>
+        <circle data-type="rgbled" r="2" fill="var(--shadow, transparent)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
     </g>
     <g transform="rotate(67.5) translate(0, -19.05)">
-        <rect x="-2.5" y="-2.5" width="5" height="5" fill="white"/>
-        <circle data-type="rgbled" r="2" fill="var(--color)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
+        <use href="#ring16-ws"/>
+        <circle data-type="rgbled" r="2" fill="var(--shadow, transparent)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
     </g>
     <g transform="rotate(90) translate(0, -19.05)">
-        <rect x="-2.5" y="-2.5" width="5" height="5" fill="white"/>
-        <circle data-type="rgbled" r="2" fill="var(--color)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
+        <use href="#ring16-ws"/>
+        <circle data-type="rgbled" r="2" fill="var(--shadow, transparent)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
     </g>
     <g transform="rotate(112.5) translate(0, -19.05)">
-        <rect x="-2.5" y="-2.5" width="5" height="5" fill="white"/>
-        <circle data-type="rgbled" r="2" fill="var(--color)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
+        <use href="#ring16-ws"/>
+        <circle data-type="rgbled" r="2" fill="var(--shadow, transparent)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
     </g>
     <g transform="rotate(135) translate(0, -19.05)">
-        <rect x="-2.5" y="-2.5" width="5" height="5" fill="white"/>
-        <circle data-type="rgbled" r="2" fill="var(--color)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
+        <use href="#ring16-ws"/>
+        <circle data-type="rgbled" r="2" fill="var(--shadow, transparent)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
     </g>
     <g transform="rotate(157.5) translate(0, -19.05)">
-        <rect x="-2.5" y="-2.5" width="5" height="5" fill="white"/>
-        <circle data-type="rgbled" r="2" fill="var(--color)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
+        <use href="#ring16-ws"/>
+        <circle data-type="rgbled" r="2" fill="var(--shadow, transparent)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
     </g>
     <g transform="rotate(180) translate(0, -19.05)">
-        <rect x="-2.5" y="-2.5" width="5" height="5" fill="white"/>
-        <circle data-type="rgbled" r="2" fill="var(--color)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
+        <use href="#ring16-ws"/>
+        <circle data-type="rgbled" r="2" fill="var(--shadow, transparent)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
     </g>
     <g transform="rotate(202.5) translate(0, -19.05)">
-        <rect x="-2.5" y="-2.5" width="5" height="5" fill="white"/>
-        <circle data-type="rgbled" r="2" fill="var(--color)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
+        <use href="#ring16-ws"/>
+        <circle data-type="rgbled" r="2" fill="var(--shadow, transparent)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
     </g>
     <g transform="rotate(225) translate(0, -19.05)">
-        <rect x="-2.5" y="-2.5" width="5" height="5" fill="white"/>
-        <circle data-type="rgbled" r="2" fill="var(--color)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
+        <use href="#ring16-ws"/>
+        <circle data-type="rgbled" r="2" fill="var(--shadow, transparent)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
     </g>
     <g transform="rotate(247.5) translate(0, -19.05)">
-        <rect x="-2.5" y="-2.5" width="5" height="5" fill="white"/>
-        <circle data-type="rgbled" r="2" fill="var(--color)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
+        <use href="#ring16-ws"/>
+        <circle data-type="rgbled" r="2" fill="var(--shadow, transparent)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
     </g>
     <g transform="rotate(270) translate(0, -19.05)">
-        <rect x="-2.5" y="-2.5" width="5" height="5" fill="white"/>
-        <circle data-type="rgbled" r="2" fill="var(--color)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
+        <use href="#ring16-ws"/>
+        <circle data-type="rgbled" r="2" fill="var(--shadow, transparent)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
     </g>
     <g transform="rotate(292.2) translate(0, -19.05)">
-        <rect x="-2.5" y="-2.5" width="5" height="5" fill="white"/>
-        <circle data-type="rgbled" r="2" fill="var(--color)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
+        <use href="#ring16-ws"/>
+        <circle data-type="rgbled" r="2" fill="var(--shadow, transparent)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
     </g>
     <g transform="rotate(315) translate(0, -19.05)">
-        <rect x="-2.5" y="-2.5" width="5" height="5" fill="white"/>
-        <circle data-type="rgbled" r="2" fill="var(--color)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
+        <use href="#ring16-ws"/>
+        <circle data-type="rgbled" r="2" fill="var(--shadow, transparent)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
     </g>
     <g transform="rotate(337.5) translate(0, -19.05)">
-        <rect x="-2.5" y="-2.5" width="5" height="5" fill="white"/>
-        <circle data-type="rgbled" r="2" fill="var(--color)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
+        <use href="#ring16-ws"/>
+        <circle data-type="rgbled" r="2" fill="var(--shadow, transparent)" filter="drop-shadow(0 0 1px var(--shadow)) drop-shadow(0 0 1px var(--shadow))" style="will-change: filter"/>
     </g>
 
     <!-- pins -->
     <g data-pin="dout" transform="rotate(-11.25) translate(-2, -22.25)">
         <rect class="area" width="4" height="4" fill="transparent"/>
-        <circle cx="2" cy="2" r="1.3" fill="#d4af37"/>
+        <circle cx="2" cy="2" r="1.3" fill="url(#ring16-gold)"/>
+      <circle cx="2" cy="2" r=".6" fill="#15120a"/>
     </g>
     <g data-pin="din" transform="rotate(-56.25) translate(-2, -22.25)">
         <rect class="area" width="4" height="4" fill="transparent"/>
-        <circle cx="2" cy="2" r="1.3" fill="#d4af37"/>
+        <circle cx="2" cy="2" r="1.3" fill="url(#ring16-gold)"/>
+      <circle cx="2" cy="2" r=".6" fill="#15120a"/>
     </g>
   </g>
 </svg>
